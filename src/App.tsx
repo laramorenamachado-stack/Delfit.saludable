@@ -617,12 +617,6 @@ export default function App() {
               Productos
             </a>
             <a
-              href="#quien-esta-detras"
-              className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-verde-bosque hover:text-musgo hover:underline underline-offset-4 whitespace-nowrap"
-            >
-              Quién está detrás
-            </a>
-            <a
               href="#pedido"
               className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-verde-bosque hover:text-musgo hover:underline underline-offset-4 whitespace-nowrap"
             >
@@ -633,6 +627,12 @@ export default function App() {
               className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-verde-bosque hover:text-musgo hover:underline underline-offset-4 whitespace-nowrap"
             >
               Preguntas
+            </a>
+            <a
+              href="#quien-esta-detras"
+              className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-verde-bosque hover:text-musgo hover:underline underline-offset-4 whitespace-nowrap"
+            >
+              Quién está detrás
             </a>
           </nav>
         </div>
@@ -801,137 +801,14 @@ export default function App() {
           <div className="bg-base py-12 md:py-14">
             <div className="max-w-[1200px] mx-auto px-5 md:px-8">
               <BotonArmarPedido />
-              <EnlaceSiguiente href="#beneficios">
-                Conocé qué ganás al elegir estas opciones →
+              <EnlaceSiguiente href="#pedido">
+                ¿Listo para armar tu pedido? Bajá al formulario →
               </EnlaceSiguiente>
             </div>
           </div>
         </section>
 
-        {/* 4. Beneficios: panel oscuro Verde bosque */}
-        <section
-          className="reveal focus-light bg-verde-bosque text-crema-lima border-b border-musgo py-16 md:py-24"
-          aria-labelledby="beneficios"
-        >
-          <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-lima mb-5" />
-            <h2
-              id="beneficios"
-              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-crema-lima mb-4"
-            >
-              Practicidad, sabor y claridad en cada porción
-            </h2>
-            <p className="max-w-[64ch] mb-8 text-crema-lima">
-              Pensado para que sepas qué estás comprando y armes tu pedido en pocos minutos.
-            </p>
-
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-6 list-none p-0 m-0">
-              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
-                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Practicidad para tu rutina</h3>
-                <p className="m-0">
-                  Porciones listas para organizar tus momentos del día. <span className="completar">[COMPLETAR]</span>
-                </p>
-              </li>
-              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
-                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Sabor en distintas opciones</h3>
-                <p className="m-0">
-                  Variedad de productos y sabores para elegir según tu gusto:{' '}
-                  <span className="completar">[COMPLETAR]</span>.
-                </p>
-              </li>
-              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
-                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Ingredientes a la vista</h3>
-                <p className="m-0">
-                  Podés abrir el rotulado de cada producto antes de hacer tu pedido.
-                </p>
-              </li>
-              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
-                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Facilidad para pedir</h3>
-                <p className="m-0">
-                  Sin crear cuenta ni completar registros largos: elegís las cantidades y enviás el mensaje listo por
-                  WhatsApp.
-                </p>
-              </li>
-            </ul>
-
-            <EnlaceSiguiente href="#quien-esta-detras" oscuro>
-              Conocé quién está detrás y cómo se elaboran los productos →
-            </EnlaceSiguiente>
-          </div>
-        </section>
-
-        {/* 5. Quién está detrás: Base #F4FBE4 */}
-        <section className="reveal bg-base border-b border-musgo/50 py-16 md:py-24" aria-labelledby="quien-esta-detras">
-          <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-lima mb-5" />
-            <h2
-              id="quien-esta-detras"
-              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-verde-bosque mb-8"
-            >
-              Quién elabora cada pedido y cómo se trabaja en Delfit
-            </h2>
-
-            <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-8 items-start">
-              <div className="max-w-[320px]">
-                <EspacioFoto etiqueta="foto profesional" aspecto="aspect-[3/4]" />
-              </div>
-
-              <div className="max-w-[64ch]">
-                <p className="mb-4 text-verde-bosque">
-                  Delfit Saludable es una marca de productos alimenticios hechos por una nutricionista.
-                </p>
-                <p className="mb-6 text-verde-bosque">
-                  <strong className="text-verde-bosque">Cómo se elaboran los productos:</strong>{' '}
-                  <span className="completar">[COMPLETAR]</span>
-                </p>
-
-                <div className="bg-crema-lima border border-musgo/60 rounded-2xl p-6">
-                  <h3 className="font-extrabold text-[1.15rem] text-verde-bosque mb-3">Credenciales y recorrido</h3>
-                  <ul className="space-y-2.5 pl-5 m-0 list-disc text-verde-bosque">
-                    <li>
-                      <strong>Formación:</strong> Nutricionista — <span className="completar">[COMPLETAR]</span>
-                    </li>
-                    <li>
-                      <strong>Matrícula:</strong> <span className="completar">[COMPLETAR]</span>
-                    </li>
-                    <li>
-                      <strong>Años de práctica:</strong> <span className="completar">[COMPLETAR]</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-
-            <EnlaceSiguiente href="#opiniones">
-              Mirá lo que comparten quienes ya compraron →
-            </EnlaceSiguiente>
-          </div>
-        </section>
-
-        {/* 6. Prueba social real: Crema lima #E6FAC8 */}
-        <section className="reveal bg-crema-lima border-b border-musgo/50 py-16 md:py-24" aria-labelledby="opiniones">
-          <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-lima mb-5" />
-            <h2
-              id="opiniones"
-              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-verde-bosque mb-6"
-            >
-              Lo que cuentan quienes ya eligieron Delfit
-            </h2>
-
-            <div className="bg-base border border-musgo/60 rounded-2xl p-6 max-w-[68ch]">
-              <p className="m-0">
-                <span className="completar">[COMPLETAR]</span>
-              </p>
-            </div>
-
-            <EnlaceSiguiente href="#pedido">
-              ¿Listo para armar tu pedido? Bajá al formulario →
-            </EnlaceSiguiente>
-          </div>
-        </section>
-
-        {/* 7. Armá tu pedido: panel oscuro Verde bosque con tarjeta clara adentro */}
+        {/* 3. Armá tu pedido: panel oscuro Verde bosque con tarjeta clara adentro */}
         <section
           ref={pedidoSectionRef}
           className="reveal focus-light bg-verde-bosque text-crema-lima border-b border-musgo py-16 md:py-24"
@@ -1257,7 +1134,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* 8. Preguntas frecuentes (solo productos y cómo pedir) */}
+        {/* 4. Preguntas frecuentes (solo productos y cómo pedir) */}
         <section className="reveal bg-crema-lima border-b border-musgo/50 py-16 md:py-24" aria-labelledby="preguntas">
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
             <hr className="w-16 border-t-2 border-lima mb-5" />
@@ -1303,13 +1180,88 @@ export default function App() {
               </details>
             </div>
 
+            <EnlaceSiguiente href="#beneficios">
+              Conocé qué ganás al elegir estas opciones →
+            </EnlaceSiguiente>
+          </div>
+        </section>
+
+        {/* 5. Beneficios: panel oscuro Verde bosque */}
+        <section
+          className="reveal focus-light bg-verde-bosque text-crema-lima border-b border-musgo py-16 md:py-24"
+          aria-labelledby="beneficios"
+        >
+          <div className="max-w-[1120px] mx-auto px-5 md:px-8">
+            <hr className="w-16 border-t-2 border-lima mb-5" />
+            <h2
+              id="beneficios"
+              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-crema-lima mb-4"
+            >
+              Practicidad, sabor y claridad en cada porción
+            </h2>
+            <p className="max-w-[64ch] mb-8 text-crema-lima">
+              Pensado para que sepas qué estás comprando y armes tu pedido en pocos minutos.
+            </p>
+
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-6 list-none p-0 m-0">
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
+                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Practicidad para tu rutina</h3>
+                <p className="m-0">
+                  Porciones listas para organizar tus momentos del día. <span className="completar">[COMPLETAR]</span>
+                </p>
+              </li>
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
+                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Sabor en distintas opciones</h3>
+                <p className="m-0">
+                  Variedad de productos y sabores para elegir según tu gusto:{' '}
+                  <span className="completar">[COMPLETAR]</span>.
+                </p>
+              </li>
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
+                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Ingredientes a la vista</h3>
+                <p className="m-0">
+                  Podés abrir el rotulado de cada producto antes de hacer tu pedido.
+                </p>
+              </li>
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
+                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Facilidad para pedir</h3>
+                <p className="m-0">
+                  Sin crear cuenta ni completar registros largos: elegís las cantidades y enviás el mensaje listo por
+                  WhatsApp.
+                </p>
+              </li>
+            </ul>
+
+            <EnlaceSiguiente href="#opiniones" oscuro>
+              Mirá lo que comparten quienes ya compraron →
+            </EnlaceSiguiente>
+          </div>
+        </section>
+
+        {/* 6. Prueba social real: Crema lima #E6FAC8 */}
+        <section className="reveal bg-crema-lima border-b border-musgo/50 py-16 md:py-24" aria-labelledby="opiniones">
+          <div className="max-w-[1120px] mx-auto px-5 md:px-8">
+            <hr className="w-16 border-t-2 border-lima mb-5" />
+            <h2
+              id="opiniones"
+              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-verde-bosque mb-6"
+            >
+              Lo que cuentan quienes ya eligieron Delfit
+            </h2>
+
+            <div className="bg-base border border-musgo/60 rounded-2xl p-6 max-w-[68ch]">
+              <p className="m-0">
+                <span className="completar">[COMPLETAR]</span>
+              </p>
+            </div>
+
             <EnlaceSiguiente href="#empezar">
               ¿Querés volver a armar tu pedido? →
             </EnlaceSiguiente>
           </div>
         </section>
 
-        {/* 9. Llamado final */}
+        {/* 7. Llamado final: Base #F4FBE4 */}
         <section className="reveal bg-base border-b border-musgo/50 py-16 md:py-24" aria-labelledby="empezar">
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
             <div className="bg-menta border-2 border-verde-bosque rounded-2xl p-7 md:p-10 max-w-[68ch]">
@@ -1325,6 +1277,42 @@ export default function App() {
               </p>
               <BotonArmarPedido />
             </div>
+          </div>
+        </section>
+
+        {/* 8. Quién está detrás: Crema lima #E6FAC8 (justo antes del pie de página) */}
+        <section
+          className="reveal bg-crema-lima border-b border-musgo/50 py-16 md:py-24"
+          aria-labelledby="quien-esta-detras"
+        >
+          <div className="max-w-[1120px] mx-auto px-5 md:px-8">
+            <hr className="w-16 border-t-2 border-lima mb-5" />
+            <h2
+              id="quien-esta-detras"
+              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-verde-bosque mb-8"
+            >
+              Quién elabora cada pedido y cómo se trabaja en Delfit
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-8 items-start">
+              <div className="max-w-[320px]">
+                <EspacioFoto etiqueta="foto profesional" aspecto="aspect-[3/4]" />
+              </div>
+
+              <div className="max-w-[64ch]">
+                <p className="mb-4 text-verde-bosque">
+                  Delfit Saludable es una marca de productos alimenticios hechos por una nutricionista.
+                </p>
+                <p className="mb-0 text-verde-bosque">
+                  <strong className="text-verde-bosque">Cómo se elaboran los productos:</strong>{' '}
+                  <span className="completar">[COMPLETAR]</span>
+                </p>
+              </div>
+            </div>
+
+            <EnlaceSiguiente href="#opiniones">
+              Mirá lo que comparten quienes ya compraron →
+            </EnlaceSiguiente>
           </div>
         </section>
       </main>
