@@ -128,3 +128,77 @@ input[type="number"].qty-input::-webkit-outer-spin-button {
 input[type="number"].qty-input {
   -moz-appearance: textfield;
 }
+
+/* Sutil entrada en pantalla con IntersectionObserver */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Animación de altura para el panel desplegable de ingredientes */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.accordion-panel.is-open {
+  grid-template-rows: 1fr;
+}
+
+.accordion-panel-inner {
+  overflow: hidden;
+}
+
+/* Animación sutil del total al cambiar */
+@keyframes total-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.total-animate {
+  display: inline-block;
+  animation: total-pop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Ocultar barra de scroll en carrusel móvil manteniendo desplazamiento táctil */
+.carousel-track {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .accordion-panel {
+    transition: none;
+  }
+
+  .total-animate {
+    animation: none;
+  }
+}
