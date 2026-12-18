@@ -1,0 +1,6 @@
+{
+  "name": "Delfit Saludable",
+  "description": "Landing page de Delfit Saludable: barritas de cereal, waffles y opciones artesanales hechas por una estudiante de nutrición.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Delfit Saludable — Nutrición hecha con intención</title>
+    <meta
+      name="description"
+      content="Delfit Saludable: barritas de cereal, waffles y más opciones elaboradas por una estudiante de nutrición. Mirá los productos y pedí por WhatsApp."
+    />
+    <meta property="og:title" content="Delfit Saludable — Nutrición hecha con intención" />
+    <meta
+      property="og:description"
+      content="Barritas de cereal, waffles y más opciones elaboradas por una estudiante de nutrición. Pedí por WhatsApp."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Nunito+Sans:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --oliva: #46491a;
+        --oliva-hover: #353812;
+        --crema: #f5e5d6;
+        --crema-claro: #fbf6ee;
+        --cacao-oliva: #2b2a12;
+        --salvia: #e7e8cf;
+        --dorado: #989140;
+        --terracota: #a9471f;
+
+        --font-display: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-body: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+        --radius-sm: 6px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --container-max: 1120px;
+        --measure-max: 64ch;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        font-size: 100%;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-body);
+        font-weight: 400;
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--cacao-oliva);
+        background-color: var(--crema-claro);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      @media (min-width: 768px) {
+        body {
+          font-size: 1.0625rem;
+        }
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-display);
+        font-weight: 800;
+        color: var(--oliva);
+        line-height: 1.18;
+        margin-top: 0;
+        text-wrap: balance;
+      }
+
+      h1 {
+        font-size: clamp(2.1rem, 5vw, 3.25rem);
+        letter-spacing: -0.02em;
+        margin-bottom: 1rem;
+      }
+
+      h2 {
+        font-size: clamp(1.55rem, 3.5vw, 2.25rem);
+        letter-spacing: -0.015em;
+        margin-bottom: 1.25rem;
+        scroll-margin-top: 5.5rem;
+      }
+
+      h3 {
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+      }
+
+      p {
+        margin-top: 0;
+        margin-bottom: 1rem;
+        max-width: var(--measure-max);
+      }
+
+      a {
+        color: var(--oliva);
+        text-underline-offset: 0.22em;
+        text-decoration-thickness: 1.5px;
+      }
+
+      a:hover {
+        color: var(--cacao-oliva);
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--oliva);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        background-color: var(--oliva);
+        color: var(--crema-claro);
+        padding: 0.75rem 1.25rem;
+        font-weight: 700;
+        z-index: 100;
+        text-decoration: none;
+      }
+
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+
+      /* Marcador visible para datos faltantes */
+      .completar {
+        display: inline-block;
+        padding: 0.1em 0.5em;
+        border: 1.5px dashed var(--oliva);
+        border-radius: 4px;
+        background-color: var(--crema-claro);
+        color: var(--cacao-oliva);
+        font-weight: 700;
+        font-size: 0.92em;
+        line-height: 1.4;
+      }
+
+      /* Adorno en dorado (solo líneas y divisores, nunca texto) */
+      .ornament-line {
+        border: 0;
+        border-top: 2px solid var(--dorado);
+        width: 4.5rem;
+        margin: 0 0 1.25rem 0;
+      }
+
+      .section-base {
+        padding-block: 3.5rem;
+        background-color: var(--crema-claro);
+        border-bottom: 1px solid var(--dorado);
+      }
+
+      .section-alt {
+        padding-block: 3.5rem;
+        background-color: var(--crema);
+        border-bottom: 1px solid var(--dorado);
+      }
+
+      @media (min-width: 768px) {
+        .section-base,
+        .section-alt {
+          padding-block: 4.75rem;
+        }
+      }
+
+      /* Header */
+      .site-header {
+        background-color: var(--crema-claro);
+        border-bottom: 2px solid var(--dorado);
+        padding-block: 0.85rem;
+      }
+
+      .header-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .brand-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        min-height: 44px;
+      }
+
+      .brand-logo {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 2px solid var(--oliva);
+        background-color: var(--crema-claro);
+        object-fit: cover;
+        flex-shrink: 0;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: var(--oliva);
+        text-align: center;
+        line-height: 1.15;
+        display: grid;
+        place-items: center;
+        padding: 4px;
+      }
+
+      .brand-name {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.125rem;
+        color: var(--oliva);
+        letter-spacing: -0.01em;
+      }
+
+      .site-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.25rem;
+      }
+
+      .site-nav a {
+        font-weight: 700;
+        font-size: 0.95rem;
+        text-decoration: none;
+        padding-block: 0.5rem;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        border-bottom: 2px solid transparent;
+        transition: border-color 0.15s ease;
+      }
+
+      .site-nav a:hover {
+        border-bottom-color: var(--oliva);
+      }
+
+      /* Botón principal (3 apariciones exactas) */
+      .btn-whatsapp {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0.85rem 1.75rem;
+        background-color: var(--oliva);
+        color: var(--crema-claro);
+        font-family: var(--font-body);
+        font-weight: 700;
+        font-size: 1.05rem;
+        text-decoration: none;
+        border-radius: var(--radius-sm);
+        border: 2px solid var(--oliva);
+        transition: background-color 0.18s ease, transform 0.18s ease;
+      }
+
+      .btn-whatsapp:hover {
+        background-color: var(--oliva-hover);
+        color: var(--crema-claro);
+        transform: translateY(-1px);
+      }
+
+      .btn-whatsapp:focus-visible {
+        outline: 3px solid var(--cacao-oliva);
+        outline-offset: 4px;
+      }
+
+      /* Espacios de fotografía con proporción fija */
+      .photo-slot {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background-color: var(--crema);
+        border: 2px dashed var(--oliva);
+        border-radius: var(--radius-md);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 1.25rem;
+        gap: 0.5rem;
+      }
+
+      .photo-slot--alt {
+        background-color: var(--crema-claro);
+      }
+
+      .photo-slot--portrait {
+        aspect-ratio: 3 / 4;
+        max-width: 360px;
+      }
+
+      .photo-slot-caption {
+        font-weight: 700;
+        color: var(--cacao-oliva);
+        font-size: 0.95rem;
+      }
+
+      /* Invitación al siguiente bloque */
+      .section-next {
+        margin-top: 2.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--dorado);
+      }
+
+      .section-next a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--oliva);
+      }
+
+      /* 1. Hero */
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        align-items: center;
+      }
+
+      @media (min-width: 900px) {
+        .hero-grid {
+          grid-template-columns: 1.1fr 0.9fr;
+          gap: 3rem;
+        }
+      }
+
+      .hero-subtitle {
+        font-size: 1.125rem;
+        line-height: 1.6;
+        margin-bottom: 1.75rem;
+      }
+
+      .hero-cta-wrap {
+        margin-top: 0.5rem;
+      }
+
+      /* 2. Problema */
+      .problem-list {
+        list-style: none;
+        padding: 0;
+        margin: 1.5rem 0 0 0;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        max-width: 72ch;
+      }
+
+      .problem-item {
+        background-color: var(--crema-claro);
+        border: 1px solid var(--dorado);
+        border-radius: var(--radius-md);
+        padding: 1.25rem 1.5rem;
+      }
+
+      .problem-quote {
+        margin: 0;
+        font-style: italic;
+        font-size: 1.0625rem;
+      }
+
+      .problem-label {
+        display: block;
+        font-weight: 700;
+        color: var(--oliva);
+        margin-bottom: 0.35rem;
+      }
+
+      /* 3. Productos y precios */
+      .products-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+      }
+
+      @media (min-width: 640px) {
+        .products-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 980px) {
+        .products-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .product-card {
+        background-color: var(--salvia);
+        border: 1.5px solid var(--oliva);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .product-card .photo-slot {
+        background-color: var(--crema-claro);
+      }
+
+      .product-desc {
+        margin-bottom: 0;
+      }
+
+      .product-meta {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      .product-meta-row {
+        border-top: 1px solid var(--dorado);
+        padding-top: 0.55rem;
+      }
+
+      .product-meta-row dt {
+        font-weight: 700;
+        color: var(--oliva);
+        font-size: 0.92rem;
+        margin-bottom: 0.15rem;
+      }
+
+      .product-meta-row dd {
+        margin: 0;
+        font-size: 0.97rem;
+      }
+
+      /* Recuadro bien visible para alérgenos */
+      .allergen-box {
+        background-color: var(--crema-claro);
+        border: 2px solid var(--oliva);
+        border-radius: var(--radius-sm);
+        padding: 0.75rem 1rem;
+      }
+
+      .allergen-box-title {
+        display: block;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 0.85rem;
+        color: var(--oliva);
+        letter-spacing: 0.03em;
+        margin-bottom: 0.25rem;
+      }
+
+      .product-price-row {
+        margin-top: auto;
+        padding-top: 0.75rem;
+        border-top: 2px solid var(--dorado);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .price-label {
+        font-weight: 700;
+        color: var(--oliva);
+      }
+
+      /* Acento mínimo terracota en etiquetas de precio */
+      .price-value {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.15rem;
+        color: var(--terracota);
+      }
+
+      .catalog-cta {
+        margin-top: 2.25rem;
+      }
+
+      /* 4. Beneficios */
+      .benefits-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        margin-top: 1.5rem;
+        padding: 0;
+        list-style: none;
+      }
+
+      @media (min-width: 700px) {
+        .benefits-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .benefit-card {
+        background-color: var(--salvia);
+        border: 1px solid var(--dorado);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+      }
+
+      .benefit-card p {
+        margin-bottom: 0;
+      }
+
+      /* 5. Quién está detrás */
+      .about-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        align-items: start;
+      }
+
+      @media (min-width: 820px) {
+        .about-grid {
+          grid-template-columns: 340px 1fr;
+          gap: 3rem;
+        }
+      }
+
+      .credentials-box {
+        background-color: var(--crema-claro);
+        border: 1px solid var(--dorado);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        margin-top: 1.25rem;
+      }
+
+      .credentials-list {
+        margin: 0;
+        padding-left: 1.2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      /* 6. Prueba social */
+      .reviews-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        margin-top: 1.25rem;
+      }
+
+      .review-card {
+        background-color: var(--salvia);
+        border: 1px solid var(--dorado);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        max-width: 68ch;
+      }
+
+      .review-card p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* 7. Cómo pedir */
+      .steps-list {
+        list-style: none;
+        padding: 0;
+        margin: 1.5rem 0 2rem 0;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        counter-reset: step-counter;
+      }
+
+      @media (min-width: 820px) {
+        .steps-list {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .step-item {
+        counter-increment: step-counter;
+        background-color: var(--crema-claro);
+        border: 1px solid var(--dorado);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+      }
+
+      .step-item::before {
+        content: "Paso " counter(step-counter);
+        display: inline-block;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 0.9rem;
+        color: var(--oliva);
+        border-bottom: 2px solid var(--dorado);
+        padding-bottom: 0.25rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .step-item p {
+        margin-bottom: 0;
+      }
+
+      .sales-rules {
+        background-color: var(--salvia);
+        border: 1.5px solid var(--oliva);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+      }
+
+      .sales-rules-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem 2rem;
+        margin: 0.75rem 0 0 0;
+      }
+
+      @media (min-width: 680px) {
+        .sales-rules-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .sales-rule-item dt {
+        font-weight: 700;
+        color: var(--oliva);
+      }
+
+      .sales-rule-item dd {
+        margin: 0.15rem 0 0 0;
+      }
+
+      /* 8. Preguntas y objeciones */
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        max-width: 72ch;
+        margin-top: 1.5rem;
+      }
+
+      details.faq-item {
+        background-color: var(--salvia);
+        border: 1.5px solid var(--oliva);
+        border-radius: var(--radius-md);
+        padding: 0.25rem 1.25rem;
+      }
+
+      details.faq-item summary {
+        list-style: none;
+        cursor: pointer;
+        font-weight: 700;
+        color: var(--oliva);
+        padding-block: 0.9rem;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      details.faq-item summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.faq-item summary::after {
+        content: "+";
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.25rem;
+        color: var(--oliva);
+        flex-shrink: 0;
+      }
+
+      details.faq-item[open] summary::after {
+        content: "−";
+      }
+
+      .faq-answer {
+        border-top: 1px solid var(--dorado);
+        padding-block: 0.9rem 1.1rem;
+      }
+
+      .faq-answer p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* 9. Llamado final */
+      .final-cta-box {
+        background-color: var(--crema-claro);
+        border: 2px solid var(--oliva);
+        border-radius: var(--radius-lg);
+        padding: 2rem 1.5rem;
+        max-width: 68ch;
+      }
+
+      @media (min-width: 768px) {
+        .final-cta-box {
+          padding: 2.75rem;
+        }
+      }
+
+      .after-click-note {
+        margin-top: 1.25rem;
+        margin-bottom: 0;
+        font-size: 0.97rem;
+      }
+
+      /* 10. Pie legal */
+      .site-footer {
+        background-color: var(--crema-claro);
+        padding-block: 3rem 3.5rem;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem 2.5rem;
+        margin-top: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .footer-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .footer-disclaimer {
+        background-color: var(--crema);
+        border: 1px solid var(--dorado);
+        border-radius: var(--radius-md);
+        padding: 1.25rem 1.5rem;
+        max-width: 72ch;
+      }
+
+      .footer-disclaimer p {
+        margin-bottom: 0;
+      }
+
+      .footer-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .footer-list a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+
+      .footer-brand {
+        margin-top: 2rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--dorado);
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido-principal">Ir al contenido principal</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="#inicio">
+          <img
+            src="logo-delfit.png"
+            alt="Delfit Saludable"
+            class="brand-logo"
+            width="52"
+            height="52"
+          />
+          <span class="brand-name">Delfit Saludable</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Secciones de la página">
+          <a href="#productos">Productos</a>
+          <a href="#quien-esta-detras">Quién está detrás</a>
+          <a href="#como-pedir">Cómo pedir</a>
+          <a href="#preguntas">Preguntas</a>
+          <a href="#legal">Aviso legal</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido-principal">
+      <!-- 1. Hero: ¿Qué es y para quién es? -->
+      <section id="inicio" class="section-base" aria-labelledby="titulo-principal">
+        <div class="container hero-grid">
+          <div>
+            <hr class="ornament-line" />
+            <h1 id="titulo-principal">Nutrición hecha con intención</h1>
+            <p class="hero-subtitle">
+              Barritas de cereal, waffles y <span class="completar">[COMPLETAR]</span> elaborados por una estudiante de nutrición para <span class="completar">[COMPLETAR]</span>.
+            </p>
+            <div class="hero-cta-wrap">
+              <a
+                class="btn-whatsapp"
+                href="https://wa.me/[COMPLETAR]?text=Hola%2C%20vengo%20de%20la%20web%20de%20Delfit%20y%20quiero%20hacer%20un%20pedido"
+              >
+                Pedir por WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <div class="photo-slot" role="img" aria-label="Espacio reservado para foto del producto">
+            <span class="completar">[COMPLETAR]</span>
+            <span class="photo-slot-caption">foto del producto</span>
+          </div>
+        </div>
+
+        <div class="container">
+          <p class="section-next">
+            <a href="#problema">¿Te cuesta elegir qué comer entre horas? Seguí leyendo →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. Problema: ¿Entienden lo que me pasa? -->
+      <section class="section-alt" aria-labelledby="problema">
+        <div class="container">
+          <hr class="ornament-line" />
+          <h2 id="problema">Cuando buscás algo para comer entre horas, querés saber qué elegís</h2>
+          <p>
+            <span class="completar">[COMPLETAR]</span>
+          </p>
+
+          <ul class="problem-list">
+            <li class="problem-item">
+              <span class="problem-label">Lo que te pasa al elegir snacks</span>
+              <span class="completar">[COMPLETAR]</span>
+            </li>
+            <li class="problem-item">
+              <span class="problem-label">En tus propias palabras</span>
+              <p class="problem-quote">“<span class="completar">[COMPLETAR]</span>”</p>
+            </li>
+            <li class="problem-item">
+              <span class="problem-label">Qué te hace buscar otra opción y qué te frena al comprar</span>
+              <span class="completar">[COMPLETAR]</span>
+            </li>
+          </ul>
+
+          <p class="section-next">
+            <a href="#productos">Mirá las opciones disponibles y sus ingredientes →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. Productos y precios: ¿Qué hay y cuánto cuesta? -->
+      <section class="section-base" aria-labelledby="productos">
+        <div class="container">
+          <hr class="ornament-line" />
+          <h2 id="productos">Elegí tus productos con ingredientes y precio a la vista</h2>
+          <p>
+            Acá tenés cada opción con sus sabores, presentación, ingredientes completos, alérgenos y forma de conservación.
+          </p>
+
+          <div class="products-grid">
+            <!-- Producto 1: Barritas de cereal -->
+            <article class="product-card">
+              <div class="photo-slot" role="img" aria-label="Espacio reservado para foto de barritas de cereal">
+                <span class="completar">[COMPLETAR]</span>
+                <span class="photo-slot-caption">foto del producto</span>
+              </div>
+
+              <div>
+                <h3>Barritas de cereal</h3>
+                <p class="product-desc">
+                  <span class="completar">[COMPLETAR]</span>
+                </p>
+              </div>
+
+              <dl class="product-meta">
+                <div class="product-meta-row">
+                  <dt>Sabores</dt>
+                  <dd><span class="completar">[COMPLETAR]</span></dd>
+                </div>
+                <div class="product-meta-row">
+                  <dt>Presentación (peso y unidades)</dt>
+                  <dd><span class="completar">[COMPLETAR]</span></dd>
+                </div>
+                <div class="product-meta-row">
+                  <dt>Ingredientes completos</dt>
+                  <dd><span class="completar">[COMPLETAR]</span></dd>
+                </div>
+                <div class="product-meta-row">
+                  <dt>Conservación y vencimiento</dt>
+                  <dd>
+                    Conservación: <span class="completar">[COMPLETAR]</span> · Vencimiento:
+                    <span class="completar">[COMPLETAR]</span>
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="allergen-box">
+                <span class="allergen-box-title">ALÉRGENOS</span>
+                <span class="completar">[COMPLETAR]</span>
+              </div>
+
+              <div class="product-price-row">
+                <span class="price-label">Precio</span>
+                <span class="price-value"><span class="completar">[COMPLETAR]</span></span>
+              </div>
+            </article>
+
+            <!-- Producto 2: Waffles -->
+            <article class="product-card">
+              <div class="photo-slot" role="img" aria-label="Espacio reservado para foto de waffles">
+                <span class="completar">[COMPLETAR]</span>
+                <span class="photo-slot-caption">foto del producto</span>
+              </div>
+
+              <div>
+                <h3>Waffles</h3>
+                <p class="product-desc">
+                  <span class="completar">[COMPLETAR]</span>
+                </p>
+              </div>
+
+              <dl class="product-meta">
+                <div class="product-meta-row">
+                  <dt>Sabores</dt>
+                  <dd><span class="completar">[COMPLETAR]</span></dd>
+                </div>
+                <div class="product-meta-row">
+                  <dt>Presentación (peso y unidades)</dt>
+                  <dd><span class="completar">[COMPLETAR]</span></dd>
+                </div>
+                <div class="product-meta-row">
+                  <dt>Ingredientes completos</dt>
+                  <dd><span class="completar">[COMPLETAR]</span></dd>
+                </div>
+                <div class="product-meta-row">
+                  <dt>Conservación y vencimiento</dt>
+                  <dd>
+                    Conservación: <span class="completar">[COMPLETAR]</span> · Vencimiento:
+                    <span class="completar">[COMPLETAR]</span>
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="allergen-box">
+                <span class="allergen-box-title">ALÉRGENOS</span>
+                <span class="completar">[COMPLETAR]</span>
+              </div>
+
+              <div class="product-price-row">
+                <span class="price-label">Precio</span>
+                <span class="price-value"><span class="completar">[COMPLETAR]</span></span>
+              </div>
+            </article>
+
+            <!-- Producto 3: Otros productos -->
+            <article class="product-card">
+              <div class="photo-slot" role="img" aria-label="Espacio reservado para foto de otro producto">
+                <span class="completar">[COMPLETAR]</span>
+                <span class="photo-slot-caption">foto del producto</span>
+              </div>
+
+              <div>
+                <h3><span class="completar">[COMPLETAR]</span></h3>
+                <p class="product-desc">
+                  <span class="completar">[COMPLETAR]</span>
+                </p>
+              </div>
+
+              <dl class="product-meta">
+                <div class="product-meta-row">
+                  <dt>Sabores</dt>
+                  <dd><span class="completar">[COMPLETAR]</span></dd>
+                </div>
+                <div class="product-meta-row">
+                  <dt>Presentación (peso y unidades)</dt>
+                  <dd><span class="completar">[COMPLETAR]</span></dd>
+                </div>
+                <div class="product-meta-row">
+                  <dt>Ingredientes completos</dt>
+                  <dd><span class="completar">[COMPLETAR]</span></dd>
+                </div>
+                <div class="product-meta-row">
+                  <dt>Conservación y vencimiento</dt>
+                  <dd>
+                    Conservación: <span class="completar">[COMPLETAR]</span> · Vencimiento:
+                    <span class="completar">[COMPLETAR]</span>
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="allergen-box">
+                <span class="allergen-box-title">ALÉRGENOS</span>
+                <span class="completar">[COMPLETAR]</span>
+              </div>
+
+              <div class="product-price-row">
+                <span class="price-label">Precio</span>
+                <span class="price-value"><span class="completar">[COMPLETAR]</span></span>
+              </div>
+            </article>
+          </div>
+
+          <div class="catalog-cta">
+            <a
+              class="btn-whatsapp"
+              href="https://wa.me/[COMPLETAR]?text=Hola%2C%20vengo%20de%20la%20web%20de%20Delfit%20y%20quiero%20hacer%20un%20pedido"
+            >
+              Pedir por WhatsApp
+            </a>
+          </div>
+
+          <p class="section-next">
+            <a href="#beneficios">Conocé qué ganás al elegir estas opciones →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 4. Beneficios: ¿Qué gano yo? -->
+      <section class="section-alt" aria-labelledby="beneficios">
+        <div class="container">
+          <hr class="ornament-line" />
+          <h2 id="beneficios">Practicidad, sabor y claridad en cada porción</h2>
+          <p>
+            Todo está pensado para que sepas exactamente qué comprás y puedas pedir sin complicaciones.
+          </p>
+
+          <ul class="benefits-grid">
+            <li class="benefit-card">
+              <h3>Practicidad para tu día</h3>
+              <p>
+                Porciones pensadas para tener a mano en tus comidas diarias.
+                <span class="completar">[COMPLETAR]</span>
+              </p>
+            </li>
+            <li class="benefit-card">
+              <h3>Sabor que dan ganas de repetir</h3>
+              <p>
+                Opciones en distintos sabores para variar según tu gusto:
+                <span class="completar">[COMPLETAR]</span>.
+              </p>
+            </li>
+            <li class="benefit-card">
+              <h3>Ingredientes y porciones a la vista</h3>
+              <p>
+                Leés la lista completa de ingredientes, alérgenos y presentación antes de escribirnos.
+              </p>
+            </li>
+            <li class="benefit-card">
+              <h3>Facilidad para pedir</h3>
+              <p>
+                Sin registros ni formularios: tocás un botón y coordinás tu pedido directo por WhatsApp.
+              </p>
+            </li>
+          </ul>
+
+          <p class="section-next">
+            <a href="#quien-esta-detras">Conocé quién está detrás y cómo se elabora cada tanda →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 5. Quién está detrás: ¿Por qué Delfit? -->
+      <section class="section-base" aria-labelledby="quien-esta-detras">
+        <div class="container">
+          <hr class="ornament-line" />
+          <h2 id="quien-esta-detras">Quién cocina tu pedido y cómo se elaboran los productos</h2>
+
+          <div class="about-grid">
+            <div
+              class="photo-slot photo-slot--alt photo-slot--portrait"
+              role="img"
+              aria-label="Espacio reservado para foto profesional"
+            >
+              <span class="completar">[COMPLETAR]</span>
+              <span class="photo-slot-caption">foto profesional</span>
+            </div>
+
+            <div>
+              <p>
+                Delfit Saludable es un emprendimiento llevado adelante por una estudiante de nutrición.
+              </p>
+              <p>
+                <strong>Cómo se elaboran los productos:</strong>
+                <span class="completar">[COMPLETAR]</span>
+              </p>
+
+              <div class="credentials-box">
+                <h3>Formación y recorrido</h3>
+                <ul class="credentials-list">
+                  <li>
+                    <strong>Formación:</strong> Estudiante de nutrición —
+                    <span class="completar">[COMPLETAR]</span>
+                  </li>
+                  <li>
+                    <strong>Matrícula (si aplica):</strong>
+                    <span class="completar">[COMPLETAR]</span>
+                  </li>
+                  <li>
+                    <strong>Años de práctica:</strong>
+                    <span class="completar">[COMPLETAR]</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <p class="section-next">
+            <a href="#opiniones">Mirá qué dicen quienes ya hicieron su pedido →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 6. Prueba social real: ¿Alguien como yo ya lo compró? -->
+      <section class="section-alt" aria-labelledby="opiniones">
+        <div class="container">
+          <hr class="ornament-line" />
+          <h2 id="opiniones">Lo que cuentan quienes ya eligieron Delfit</h2>
+
+          <div class="reviews-grid">
+            <article class="review-card">
+              <p>
+                <span class="completar">[COMPLETAR]</span>
+              </p>
+            </article>
+          </div>
+
+          <p class="section-next">
+            <a href="#como-pedir">Mirá cómo hacer tu pedido paso a paso →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 7. Cómo pedir: ¿Cómo compro y cómo me llega? -->
+      <section class="section-base" aria-labelledby="como-pedir">
+        <div class="container">
+          <hr class="ornament-line" />
+          <h2 id="como-pedir">Pedís por WhatsApp y coordinamos la entrega con vos</h2>
+
+          <ol class="steps-list">
+            <li class="step-item">
+              <p>
+                Tocás el botón <strong>Pedir por WhatsApp</strong> (número:
+                <span class="completar">[COMPLETAR]</span>) y enviás el mensaje prellenado con lo que querés pedir.
+              </p>
+            </li>
+            <li class="step-item">
+              <p>
+                Confirmamos disponibilidad y coordinamos el pago (<span class="completar">[COMPLETAR]</span>).
+              </p>
+            </li>
+            <li class="step-item">
+              <p>
+                Acordamos la entrega según tu zona (<span class="completar">[COMPLETAR]</span>) y los tiempos disponibles (<span class="completar">[COMPLETAR]</span>).
+              </p>
+            </li>
+          </ol>
+
+          <div class="sales-rules">
+            <h3>Condiciones de compra y entrega</h3>
+            <dl class="sales-rules-grid">
+              <div class="sales-rule-item">
+                <dt>Precios por cantidad</dt>
+                <dd><span class="completar">[COMPLETAR]</span></dd>
+              </div>
+              <div class="sales-rule-item">
+                <dt>Pedido mínimo</dt>
+                <dd><span class="completar">[COMPLETAR]</span></dd>
+              </div>
+              <div class="sales-rule-item">
+                <dt>Zonas de entrega</dt>
+                <dd><span class="completar">[COMPLETAR]</span></dd>
+              </div>
+              <div class="sales-rule-item">
+                <dt>Costo de envío</dt>
+                <dd><span class="completar">[COMPLETAR]</span></dd>
+              </div>
+              <div class="sales-rule-item">
+                <dt>Medios de pago</dt>
+                <dd><span class="completar">[COMPLETAR]</span></dd>
+              </div>
+              <div class="sales-rule-item">
+                <dt>Tiempos de entrega</dt>
+                <dd><span class="completar">[COMPLETAR]</span></dd>
+              </div>
+            </dl>
+          </div>
+
+          <p class="section-next">
+            <a href="#preguntas">¿Te quedó alguna duda antes de escribir? Mirá las respuestas →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 8. Preguntas y objeciones: ¿Y si no me gusta? -->
+      <section class="section-alt" aria-labelledby="preguntas">
+        <div class="container">
+          <hr class="ornament-line" />
+          <h2 id="preguntas">Respuestas claras a las dudas más frecuentes</h2>
+
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>¿Qué pasa si no me gusta o mi pedido llega en mal estado?</summary>
+              <div class="faq-answer">
+                <p><span class="completar">[COMPLETAR]</span></p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span class="completar">[COMPLETAR]</span></summary>
+              <div class="faq-answer">
+                <p><span class="completar">[COMPLETAR]</span></p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span class="completar">[COMPLETAR]</span></summary>
+              <div class="faq-answer">
+                <p><span class="completar">[COMPLETAR]</span></p>
+              </div>
+            </details>
+          </div>
+
+          <p class="section-next">
+            <a href="#empezar">¿Querés hacer tu pedido ahora? →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 9. Llamado final: ¿Cómo empiezo? -->
+      <section class="section-base" aria-labelledby="empezar">
+        <div class="container">
+          <div class="final-cta-box">
+            <hr class="ornament-line" />
+            <h2 id="empezar">Escribinos hoy y armá tu próximo pedido</h2>
+            <p>
+              Mandanos un mensaje con las opciones que elegiste y coordinamos todo directo por chat.
+            </p>
+            <a
+              class="btn-whatsapp"
+              href="https://wa.me/[COMPLETAR]?text=Hola%2C%20vengo%20de%20la%20web%20de%20Delfit%20y%20quiero%20hacer%20un%20pedido"
+            >
+              Pedir por WhatsApp
+            </a>
+            <p class="after-click-note">
+              <strong>Qué pasa después de hacer clic:</strong>
+              <span class="completar">[COMPLETAR]</span>
+            </p>
+          </div>
+
+          <p class="section-next">
+            <a href="#legal">Consultá el aviso legal y los datos de contacto →</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 10. Pie legal: ¿Es seguro? -->
+    <footer class="site-footer" aria-labelledby="legal">
+      <div class="container">
+        <hr class="ornament-line" />
+        <h2 id="legal">Comprá con tranquilidad: información legal y de contacto</h2>
+
+        <div class="footer-disclaimer">
+          <p>
+            El contenido de esta página es informativo y no reemplaza la consulta con un profesional de la salud.
+          </p>
+        </div>
+
+        <div class="footer-grid">
+          <ul class="footer-list">
+            <li>
+              <strong>País:</strong> <span class="completar">[COMPLETAR]</span>
+            </li>
+            <li>
+              <strong>Responsable:</strong> <span class="completar">[COMPLETAR]</span>
+            </li>
+            <li>
+              <strong>Contacto:</strong> <span class="completar">[COMPLETAR]</span>
+            </li>
+            <li>
+              <strong>Habilitación o registro de los productos:</strong>
+              <span class="completar">[COMPLETAR]</span>
+            </li>
+          </ul>
+
+          <ul class="footer-list">
+            <li>
+              <strong>Política de privacidad:</strong>
+              <a href="[COMPLETAR]"><span class="completar">[COMPLETAR]</span></a>
+            </li>
+            <li>
+              <strong>Términos de venta:</strong>
+              <a href="[COMPLETAR]"><span class="completar">[COMPLETAR]</span></a>
+            </li>
+            <li>
+              <strong>Aviso legal:</strong>
+              <a href="[COMPLETAR]"><span class="completar">[COMPLETAR]</span></a>
+            </li>
+            <li>
+              <strong>Instagram:</strong>
+              <a href="[COMPLETAR]"><span class="completar">[COMPLETAR]</span></a>
+            </li>
+          </ul>
+        </div>
+
+        <p class="footer-brand">
+          Delfit Saludable · <span class="completar">[COMPLETAR]</span>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
