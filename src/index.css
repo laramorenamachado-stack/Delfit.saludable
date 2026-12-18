@@ -1,1 +1,130 @@
 @import "tailwindcss";
+
+@theme {
+  --color-oliva: #46491a;
+  --color-oliva-oscuro: #333511;
+  --color-crema: #f5e5d6;
+  --color-crema-claro: #fbf6ee;
+  --color-cacao-oliva: #2b2a12;
+  --color-salvia: #e7e8cf;
+  --color-dorado: #989140;
+  --color-terracota: #a9471f;
+  --color-whatsapp: #17794a;
+  --color-whatsapp-oscuro: #115e39;
+
+  --font-display: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif-hero: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-size: 100%;
+    background-color: #fbf6ee;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.65;
+    color: #2b2a12;
+    background-color: #fbf6ee;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    color: #46491a;
+    text-wrap: balance;
+  }
+
+  h2 {
+    scroll-margin-top: 5.5rem;
+  }
+
+  :focus-visible {
+    outline: 3px solid #46491a;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+.completar {
+  display: inline-block;
+  padding: 0.08em 0.45em;
+  border: 1.5px dashed #46491a;
+  border-radius: 4px;
+  background-color: #fbf6ee;
+  color: #2b2a12;
+  font-weight: 700;
+  font-size: 0.9em;
+  line-height: 1.38;
+}
+
+.hero-stacked-line {
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: #46491a;
+  letter-spacing: -0.04em;
+  line-height: 0.8;
+  text-transform: uppercase;
+  font-size: clamp(5.8rem, 30vw, 12.5rem);
+}
+
+.hero-saludable {
+  font-family: var(--font-serif-hero);
+  font-style: italic;
+  font-weight: 600;
+  color: #46491a;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  margin-top: -0.14em;
+  /* Tamaño ajustado para igualar el ancho visual de "FIT" (aprox. 29% del tamaño de "FIT") */
+  font-size: clamp(1.68rem, 8.7vw, 3.62rem);
+}
+
+details.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+details.faq-item summary::after {
+  content: "+";
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #46491a;
+  flex-shrink: 0;
+}
+
+details.faq-item[open] summary::after {
+  content: "−";
+}
+
+/* Ocultar flechas nativas en inputs numéricos de cantidad */
+input[type="number"].qty-input::-webkit-inner-spin-button,
+input[type="number"].qty-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"].qty-input {
+  -moz-appearance: textfield;
+}
