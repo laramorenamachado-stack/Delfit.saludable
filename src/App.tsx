@@ -1,19 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, MessageCircle, Minus, Plus, X } from 'lucide-react';
+import { ArrowDown, MessageCircle, Minus, Plus, X } from 'lucide-react';
 
 /**
- * Constante única para editar todos los productos, precios, ingredientes y tabla nutricional en un solo lugar.
+ * Constante única para editar todos los productos, precios y rotulado en un solo lugar.
  * Completá cada valor `null` con el dato real (mantener `null` mientras falte).
  */
-interface IngredienteItem {
-  nombre: string;
-  descripcion: string;
-}
-
 interface FilaNutricional {
   nutriente: string;
-  cantidad: string | null;
-  vd: string | null;
+  cantidad: string;
+  vd: string;
 }
 
 interface InfoNutricional {
@@ -25,8 +20,6 @@ interface InfoNutricional {
 interface ProductoConfig {
   id: string;
   nombre: string;
-  /** Nota opcional para validar afirmaciones en el nombre del producto contra el rotulado */
-  notaNombre: string | null;
   /** Ruta dentro de /public/images/ o null si todavía no hay foto */
   foto: string | null;
   /** Precio unitario en pesos argentinos (ej: 4500) o null si falta */
@@ -35,92 +28,21 @@ interface ProductoConfig {
   precioMayor: number | null;
   /** Cantidad mínima de ese mismo producto para aplicar precioMayor (ej: 3) o null */
   cantidadMayor: number | null;
-  descripcion: string | null;
-  presentacion: string | null;
-  porcion: string | null;
-  /** Lista de ingredientes en el orden del rotulado, o null si falta */
-  ingredientes: IngredienteItem[] | null;
-  alergenos: string | null;
-  conservacion: string | null;
-  vencimiento: string | null;
-  nutricion: InfoNutricional;
+  nutricion: InfoNutricional | null;
+  ingredientes: string | null;
 }
 
 const WHATSAPP_NUMERO = '5493413477727';
 const LOGO_SRC = '/images/logo-delfit.jpg';
 
-const NOTA_VD_BARRA =
-  '(*) % Valores Diarios con base en una dieta de 2000 kcal u 8400 kJ. Sus valores diarios pueden ser mayores o menores dependiendo de sus necesidades energéticas.';
-
-function crearFilasNutricionVacias(): FilaNutricional[] {
-  return [
-    { nutriente: 'Valor energético', cantidad: null, vd: null },
-    { nutriente: 'Carbohidratos', cantidad: null, vd: null },
-    { nutriente: 'Azúcares totales', cantidad: null, vd: null },
-    { nutriente: 'Azúcares añadidos', cantidad: null, vd: null },
-    { nutriente: 'Proteínas', cantidad: null, vd: null },
-    { nutriente: 'Grasas totales', cantidad: null, vd: null },
-    { nutriente: 'Grasas saturadas', cantidad: null, vd: null },
-    { nutriente: 'Grasas trans', cantidad: null, vd: null },
-    { nutriente: 'Fibra alimentaria', cantidad: null, vd: null },
-    { nutriente: 'Sodio', cantidad: null, vd: null },
-  ];
-}
-
 const PRODUCTOS: ProductoConfig[] = [
   {
     id: 'barritas-mani-chocolate',
     nombre: 'Barritas proteicas sabor maní y chocolate',
-    notaNombre: '[COMPLETAR validar contra el rotulado]',
     foto: '/images/barritas-mani-chocolate.jpg',
     precio: null, // COMPLETAR precio unitario (ej: 4500)
     precioMayor: null, // COMPLETAR precio por mayor si aplica
     cantidadMayor: null, // COMPLETAR cantidad mínima para precio por mayor
-    descripcion: null, // COMPLETAR descripción corta
-    presentacion: null, // COMPLETAR peso y unidades
-    porcion: '54 g (1 unidad)',
-    ingredientes: [
-      {
-        nombre: 'Proteína en polvo',
-        descripcion: 'Ingrediente en polvo que se mezcla con el resto de la masa. [COMPLETAR tipo y origen]',
-      },
-      {
-        nombre: 'Claras de huevo',
-        descripcion: 'Parte transparente del huevo. Une la masa y le da estructura.',
-      },
-      {
-        nombre: 'Maní',
-        descripcion: 'Fruto seco. Da sabor y textura.',
-      },
-      {
-        nombre: 'Harina de avena',
-        descripcion: 'Avena molida fina. Da cuerpo a la masa.',
-      },
-      {
-        nombre: 'Avena',
-        descripcion: 'Cereal en copos. Da textura y sabor.',
-      },
-      {
-        nombre: 'Chocolate semiamargo',
-        descripcion: 'Chocolate de sabor intenso y menos dulce que el chocolate con leche.',
-      },
-      {
-        nombre: 'Semillas de lino',
-        descripcion: 'Semillas pequeñas de sabor suave. Dan textura.',
-      },
-      {
-        nombre: 'Stevia',
-        descripcion: 'Edulcorante de origen vegetal. Da dulzor.',
-      },
-      {
-        nombre: 'Esencia de vainilla',
-        descripcion: 'Extracto aromático. Da perfume y sabor a vainilla.',
-      },
-    ],
-    alergenos:
-      'Contiene huevo y maní, según los ingredientes del rotulado. [COMPLETAR validar el resto de los alérgenos, incluidos la proteína en polvo y el chocolate]',
-    conservacion: null, // COMPLETAR forma de conservación
-    vencimiento: null, // COMPLETAR vencimiento
     nutricion: {
       porcion: '54 g (1 unidad)',
       filas: [
@@ -135,92 +57,51 @@ const PRODUCTOS: ProductoConfig[] = [
         { nutriente: 'Fibra alimentaria', cantidad: '1,8 g', vd: '7 %' },
         { nutriente: 'Sodio', cantidad: '53 mg', vd: '2 %' },
       ],
-      notaPie: NOTA_VD_BARRA,
+      notaPie:
+        '(*) % Valores Diarios con base en una dieta de 2000 kcal y 8400 kJ. Sus valores diarios pueden ser mayores o menores dependiendo de sus necesidades energéticas.',
     },
+    ingredientes:
+      'Proteína en polvo, claras de huevo, maní, harina de avena, avena, chocolate semiamargo, semillas de lino, stevia y esencia de vainilla.',
   },
   {
     id: 'waffles-vainilla',
     nombre: 'Waffles de vainilla',
-    notaNombre: null,
     foto: '/images/waffles-vainilla.jpg',
     precio: null, // COMPLETAR precio unitario
     precioMayor: null, // COMPLETAR precio por mayor si aplica
     cantidadMayor: null, // COMPLETAR cantidad mínima para precio por mayor
-    descripcion: null, // COMPLETAR descripción corta
-    presentacion: null, // COMPLETAR peso y unidades
-    porcion: '1 waffle ([COMPLETAR peso])',
-    ingredientes: null, // COMPLETAR ingredientes con nombre y descripción
-    alergenos: null, // COMPLETAR alérgenos
-    conservacion: null, // COMPLETAR forma de conservación
-    vencimiento: null, // COMPLETAR vencimiento
-    nutricion: {
-      porcion: '1 waffle ([COMPLETAR peso])',
-      filas: crearFilasNutricionVacias(), // COMPLETAR valores del rotulado
-      notaPie: null, // COMPLETAR nota al pie del rotulado
-    },
+    nutricion: null, // COMPLETAR información nutricional del rotulado
+    ingredientes: null, // COMPLETAR ingredientes del rotulado
   },
   {
     id: 'waffles-avena-banana',
     nombre: 'Waffles de avena y banana',
-    notaNombre: null,
     foto: null, // COMPLETAR foto del producto
     precio: null, // COMPLETAR precio unitario
     precioMayor: null, // COMPLETAR precio por mayor si aplica
     cantidadMayor: null, // COMPLETAR cantidad mínima para precio por mayor
-    descripcion: null, // COMPLETAR descripción corta
-    presentacion: null, // COMPLETAR peso y unidades
-    porcion: '1 waffle ([COMPLETAR peso])',
-    ingredientes: null, // COMPLETAR ingredientes con nombre y descripción
-    alergenos: null, // COMPLETAR alérgenos
-    conservacion: null, // COMPLETAR forma de conservación
-    vencimiento: null, // COMPLETAR vencimiento
-    nutricion: {
-      porcion: '1 waffle ([COMPLETAR peso])',
-      filas: crearFilasNutricionVacias(), // COMPLETAR valores del rotulado
-      notaPie: null, // COMPLETAR nota al pie del rotulado
-    },
+    nutricion: null, // COMPLETAR información nutricional del rotulado
+    ingredientes: null, // COMPLETAR ingredientes del rotulado
   },
   {
     id: 'producto-4',
     nombre: '[COMPLETAR producto 4]',
-    notaNombre: null,
     foto: null, // COMPLETAR foto del producto
     precio: null, // COMPLETAR precio unitario
     precioMayor: null, // COMPLETAR precio por mayor si aplica
     cantidadMayor: null, // COMPLETAR cantidad mínima para precio por mayor
-    descripcion: null, // COMPLETAR descripción corta
-    presentacion: null, // COMPLETAR peso y unidades
-    porcion: null, // COMPLETAR porción
-    ingredientes: null, // COMPLETAR ingredientes con nombre y descripción
-    alergenos: null, // COMPLETAR alérgenos
-    conservacion: null, // COMPLETAR forma de conservación
-    vencimiento: null, // COMPLETAR vencimiento
-    nutricion: {
-      porcion: null, // COMPLETAR porción
-      filas: crearFilasNutricionVacias(), // COMPLETAR valores del rotulado
-      notaPie: null, // COMPLETAR nota al pie del rotulado
-    },
+    nutricion: null, // COMPLETAR información nutricional del rotulado
+    ingredientes: null, // COMPLETAR ingredientes del rotulado
   },
   {
     id: 'producto-5',
     nombre: '[COMPLETAR producto 5]',
-    notaNombre: null,
     foto: null, // COMPLETAR foto del producto
     precio: null, // COMPLETAR precio unitario
     precioMayor: null, // COMPLETAR precio por mayor si aplica
     cantidadMayor: null, // COMPLETAR cantidad mínima para precio por mayor
-    descripcion: null, // COMPLETAR descripción corta
-    presentacion: null, // COMPLETAR peso y unidades
-    porcion: null, // COMPLETAR porción
-    ingredientes: null, // COMPLETAR ingredientes con nombre y descripción
-    alergenos: null, // COMPLETAR alérgenos
-    conservacion: null, // COMPLETAR forma de conservación
-    vencimiento: null, // COMPLETAR vencimiento
-    nutricion: {
-      porcion: null, // COMPLETAR porción
-      filas: crearFilasNutricionVacias(), // COMPLETAR valores del rotulado
-      notaPie: null, // COMPLETAR nota al pie del rotulado
-    },
+    nutricion: null, // COMPLETAR información nutricional del rotulado
+    ingredientes: null, // COMPLETAR ingredientes del rotulado
   },
 ];
 
@@ -237,27 +118,10 @@ function esMarcadorCompletar(texto: string): boolean {
   return texto.trim().startsWith('[COMPLETAR');
 }
 
-function TextoConCompletar({ texto }: { texto: string }) {
-  const partes = texto.split(/(\[COMPLETAR[^\]]*\])/g);
-  return (
-    <>
-      {partes.map((parte, i) =>
-        parte.startsWith('[COMPLETAR') ? (
-          <span key={i} className="completar text-[0.86em]">
-            {parte}
-          </span>
-        ) : (
-          <React.Fragment key={i}>{parte}</React.Fragment>
-        )
-      )}
-    </>
-  );
-}
-
 function LogoCircular({ sizeClass = 'w-12 h-12' }: { sizeClass?: string }) {
   return (
     <span
-      className={`${sizeClass} relative inline-block overflow-hidden rounded-full border-2 border-oliva bg-crema shrink-0`}
+      className={`${sizeClass} relative inline-block overflow-hidden rounded-full border-2 border-verde-bosque bg-crema-lima shrink-0`}
     >
       <img
         src={LOGO_SRC}
@@ -274,7 +138,7 @@ function BotonArmarPedido() {
   return (
     <a
       href="#pedido"
-      className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 bg-oliva hover:bg-oliva-oscuro active:scale-[0.98] text-crema-claro font-bold text-[1.05rem] rounded-md border-2 border-oliva transition-all duration-150 whitespace-nowrap"
+      className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 bg-lima hover:bg-menta active:scale-[0.98] text-verde-bosque font-bold text-[1.05rem] rounded-md border-2 border-verde-bosque transition-all duration-150 whitespace-nowrap"
     >
       Armar mi pedido
     </a>
@@ -284,30 +148,40 @@ function BotonArmarPedido() {
 function EspacioFoto({
   etiqueta = 'foto del producto',
   aspecto = 'aspect-[3/4]',
-  fondo = 'bg-crema-claro',
+  className = '',
 }: {
   etiqueta?: string;
   aspecto?: string;
-  fondo?: string;
+  className?: string;
 }) {
   return (
     <div
       role="img"
       aria-label={`Espacio reservado para ${etiqueta}`}
-      className={`w-full ${aspecto} ${fondo} border-2 border-dashed border-oliva/80 rounded-xl flex flex-col items-center justify-center text-center p-5 gap-2`}
+      className={`${aspecto} bg-base border-2 border-dashed border-verde-bosque/80 rounded-2xl flex flex-col items-center justify-center text-center p-5 gap-2 ${className}`}
     >
       <span className="completar">[COMPLETAR]</span>
-      <span className="text-sm font-bold text-cacao-oliva">{etiqueta}</span>
+      <span className="text-sm font-bold text-verde-bosque">{etiqueta}</span>
     </div>
   );
 }
 
-function EnlaceSiguiente({ href, children }: { href: string; children: React.ReactNode }) {
+function EnlaceSiguiente({
+  href,
+  oscuro = false,
+  children,
+}: {
+  href: string;
+  oscuro?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <p className="mt-10 pt-5 border-t border-dorado">
+    <p className={`mt-10 pt-5 border-t ${oscuro ? 'border-lima/60' : 'border-musgo/60'}`}>
       <a
         href={href}
-        className="inline-flex items-center min-h-[44px] font-bold text-oliva hover:text-cacao-oliva underline underline-offset-4 decoration-[1.5px]"
+        className={`inline-flex items-center min-h-[44px] font-bold underline underline-offset-4 decoration-[1.5px] ${
+          oscuro ? 'text-crema-lima hover:text-lima' : 'text-verde-bosque hover:text-musgo'
+        }`}
       >
         {children}
       </a>
@@ -315,250 +189,136 @@ function EnlaceSiguiente({ href, children }: { href: string; children: React.Rea
   );
 }
 
-function TarjetaProducto({
+function ModalRotulado({
   producto,
-  cantidad,
-  onActualizarCantidad,
-  onAbrirFoto,
-  inputIdSuffix,
+  onClose,
 }: {
   producto: ProductoConfig;
-  cantidad: number;
-  onActualizarCantidad: (id: string, nuevaCantidad: number) => void;
-  onAbrirFoto: (src: string, alt: string, trigger: HTMLButtonElement) => void;
-  inputIdSuffix: string;
+  onClose: () => void;
 }) {
-  const [panelAbierto, setPanelAbierto] = useState(false);
-  const [tabActiva, setTabActiva] = useState<'ingredientes' | 'nutricion'>('ingredientes');
-  const tabIngRef = useRef<HTMLButtonElement>(null);
-  const tabNutRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
 
-  const panelId = `panel-comp-${producto.id}`;
-  const tabIngId = `tab-ing-${producto.id}`;
-  const tabNutId = `tab-nut-${producto.id}`;
-  const tabPanelIngId = `tabpanel-ing-${producto.id}`;
-  const tabPanelNutId = `tabpanel-nut-${producto.id}`;
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeBtnRef.current?.focus();
 
-  function handleTabKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      if (tabActiva === 'ingredientes') {
-        setTabActiva('nutricion');
-        tabNutRef.current?.focus();
-      } else {
-        setTabActiva('ingredientes');
-        tabIngRef.current?.focus();
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
       }
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      setTabActiva('ingredientes');
-      tabIngRef.current?.focus();
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      setTabActiva('nutricion');
-      tabNutRef.current?.focus();
+
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === first || !dialogRef.current.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last || !dialogRef.current.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
     }
-  }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onClose]);
+
+  const titleId = `modal-titulo-${producto.id}`;
 
   return (
-    <article className="reveal bg-salvia border border-oliva/30 rounded-2xl p-6 flex flex-col gap-5 shadow-[0_8px_28px_rgba(43,42,18,0.06)] transition-shadow duration-200 hover:shadow-[0_12px_34px_rgba(43,42,18,0.1)]">
-      {/* Foto completa sin recorte o espacio 3:4 si falta */}
-      {producto.foto ? (
-        <button
-          type="button"
-          onClick={(e) => onAbrirFoto(producto.foto!, producto.nombre, e.currentTarget)}
-          aria-label={`Ampliar foto de ${producto.nombre}`}
-          className="group block w-full rounded-xl bg-crema-claro border border-dorado/60 p-2 cursor-zoom-in transition-transform duration-150 active:scale-[0.99]"
-        >
-          <img
-            src={producto.foto}
-            alt={producto.nombre}
-            className="w-full h-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-[1.01]"
-            loading="lazy"
-          />
-        </button>
-      ) : (
-        <EspacioFoto etiqueta="foto del producto" aspecto="aspect-[3/4]" fondo="bg-crema-claro" />
-      )}
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-verde-bosque/75 flex items-end md:items-center justify-center p-0 md:p-6"
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onClick={(e) => e.stopPropagation()}
+        className="modal-sheet-anim w-full md:max-w-xl max-h-[88svh] bg-base text-verde-bosque border-t-2 md:border-2 border-verde-bosque rounded-t-3xl md:rounded-2xl flex flex-col shadow-[0_16px_48px_rgba(31,63,10,0.3)]"
+      >
+        <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 pb-4 border-b border-musgo/50 shrink-0">
+          <h2 id={titleId} className="font-display font-extrabold text-[1.2rem] sm:text-[1.35rem] leading-snug text-verde-bosque m-0">
+            {esMarcadorCompletar(producto.nombre) ? (
+              <span className="completar">{producto.nombre}</span>
+            ) : (
+              producto.nombre
+            )}
+          </h2>
 
-      {/* Título y descripción */}
-      <div className="space-y-2.5">
-        <h3 className="font-extrabold text-[1.22rem] leading-snug text-oliva m-0">
-          {esMarcadorCompletar(producto.nombre) ? (
-            <span className="completar">{producto.nombre}</span>
-          ) : (
-            producto.nombre
-          )}
-        </h3>
-        {producto.notaNombre && (
-          <p className="m-0">
-            <span className="completar text-[0.84em]">{producto.notaNombre}</span>
-          </p>
-        )}
-        <p className="m-0 text-[0.98rem] leading-relaxed">
-          {producto.descripcion ?? <span className="completar">[COMPLETAR]</span>}
-        </p>
-      </div>
-
-      {/* Datos básicos */}
-      <dl className="flex flex-col gap-3 m-0">
-        <div className="border-t border-dorado/60 pt-3">
-          <dt className="font-bold text-oliva text-[0.9rem]">Presentación (peso y unidades)</dt>
-          <dd className="m-0 text-[0.96rem]">
-            {producto.presentacion ?? <span className="completar">[COMPLETAR]</span>}
-          </dd>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="w-11 h-11 rounded-full bg-crema-lima text-verde-bosque border border-verde-bosque hover:bg-menta active:scale-95 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
         </div>
-        <div className="border-t border-dorado/60 pt-3">
-          <dt className="font-bold text-oliva text-[0.9rem]">Conservación y vencimiento</dt>
-          <dd className="m-0 text-[0.96rem]">
-            Conservación: {producto.conservacion ?? <span className="completar">[COMPLETAR]</span>} · Vencimiento:{' '}
-            {producto.vencimiento ?? <span className="completar">[COMPLETAR]</span>}
-          </dd>
-        </div>
-      </dl>
 
-      {/* Panel desplegable de ingredientes y composición */}
-      <div className="border border-oliva/25 rounded-xl bg-crema-claro/80 overflow-hidden">
-        <button
-          type="button"
-          aria-expanded={panelAbierto}
-          aria-controls={panelId}
-          onClick={() => setPanelAbierto((prev) => !prev)}
-          className="w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 text-left font-bold text-[0.96rem] text-oliva hover:bg-crema/70 active:bg-crema transition-colors cursor-pointer"
-        >
-          <span>Ver ingredientes y composición</span>
-          <ChevronDown
-            className={`w-5 h-5 shrink-0 transition-transform duration-200 ${panelAbierto ? 'rotate-180' : ''}`}
-            aria-hidden="true"
-          />
-        </button>
+        <div className="overflow-y-auto px-5 sm:px-6 py-5 space-y-6">
+          {/* 1. INFORMACIÓN NUTRICIONAL */}
+          <section aria-label="Información nutricional">
+            <h3 className="font-display font-extrabold text-[0.95rem] tracking-wide uppercase text-verde-bosque m-0 mb-3">
+              INFORMACIÓN NUTRICIONAL
+            </h3>
 
-        <div id={panelId} className={`accordion-panel ${panelAbierto ? 'is-open' : ''}`}>
-          <div className="accordion-panel-inner">
-            <div className="border-t border-dorado/60 px-4 pt-3.5 pb-4">
-              {/* Pestañas accesibles */}
-              <div
-                role="tablist"
-                aria-label={`Composición de ${producto.nombre}`}
-                onKeyDown={handleTabKeyDown}
-                className="flex border-b border-dorado/70 gap-1 mb-4"
-              >
-                <button
-                  ref={tabIngRef}
-                  type="button"
-                  role="tab"
-                  id={tabIngId}
-                  aria-selected={tabActiva === 'ingredientes'}
-                  aria-controls={tabPanelIngId}
-                  tabIndex={tabActiva === 'ingredientes' ? 0 : -1}
-                  onClick={() => setTabActiva('ingredientes')}
-                  className={`flex-1 min-h-[44px] px-3 py-2 text-[0.92rem] font-bold rounded-t-lg border-b-2 transition-colors cursor-pointer ${
-                    tabActiva === 'ingredientes'
-                      ? 'border-oliva text-oliva bg-crema'
-                      : 'border-transparent text-cacao-oliva/80 hover:text-oliva'
-                  }`}
-                >
-                  Ingredientes
-                </button>
-                <button
-                  ref={tabNutRef}
-                  type="button"
-                  role="tab"
-                  id={tabNutId}
-                  aria-selected={tabActiva === 'nutricion'}
-                  aria-controls={tabPanelNutId}
-                  tabIndex={tabActiva === 'nutricion' ? 0 : -1}
-                  onClick={() => setTabActiva('nutricion')}
-                  className={`flex-1 min-h-[44px] px-3 py-2 text-[0.92rem] font-bold rounded-t-lg border-b-2 transition-colors cursor-pointer ${
-                    tabActiva === 'nutricion'
-                      ? 'border-oliva text-oliva bg-crema'
-                      : 'border-transparent text-cacao-oliva/80 hover:text-oliva'
-                  }`}
-                >
-                  Información nutricional
-                </button>
-              </div>
-
-              {/* Pestaña 1: Ingredientes */}
-              <div
-                role="tabpanel"
-                id={tabPanelIngId}
-                aria-labelledby={tabIngId}
-                hidden={tabActiva !== 'ingredientes'}
-              >
-                {producto.ingredientes ? (
-                  <ol className="list-decimal pl-5 space-y-2.5 m-0 text-[0.93rem] leading-snug">
-                    {producto.ingredientes.map((ing) => (
-                      <li key={ing.nombre}>
-                        <strong className="text-oliva">{ing.nombre}:</strong>{' '}
-                        <TextoConCompletar texto={ing.descripcion} />
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="m-0 text-[0.95rem]">
-                    <span className="completar">[COMPLETAR]</span>
+            {producto.nutricion ? (
+              <>
+                {producto.nutricion.porcion && (
+                  <p className="m-0 mb-3 text-[0.96rem] text-verde-bosque">
+                    Porción: {producto.nutricion.porcion}
                   </p>
                 )}
 
-                <div className="mt-4 bg-crema-claro border-2 border-oliva rounded-lg px-3.5 py-3">
-                  <span className="block font-display font-extrabold text-[0.8rem] tracking-wide text-oliva mb-1">
-                    ALÉRGENOS
-                  </span>
-                  <p className="m-0 text-[0.92rem] leading-snug">
-                    {producto.alergenos ? (
-                      <TextoConCompletar texto={producto.alergenos} />
-                    ) : (
-                      <span className="completar">[COMPLETAR]</span>
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              {/* Pestaña 2: Información nutricional */}
-              <div
-                role="tabpanel"
-                id={tabPanelNutId}
-                aria-labelledby={tabNutId}
-                hidden={tabActiva !== 'nutricion'}
-              >
-                <p className="m-0 mb-3 text-[0.93rem] font-bold text-oliva">
-                  Porción:{' '}
-                  {producto.nutricion.porcion ? (
-                    <span className="font-normal text-cacao-oliva">
-                      <TextoConCompletar texto={producto.nutricion.porcion} />
-                    </span>
-                  ) : (
-                    <span className="completar">[COMPLETAR]</span>
-                  )}
-                </p>
-
-                <div className="overflow-x-auto rounded-lg border border-oliva/30 bg-crema-claro">
-                  <table className="w-full border-collapse text-[0.88rem] text-left">
+                <div className="overflow-x-auto rounded-xl border border-verde-bosque/40 bg-crema-lima/50">
+                  <table className="w-full border-collapse text-[0.9rem] text-left">
                     <thead>
-                      <tr className="border-b border-oliva/30 bg-crema">
-                        <th scope="col" className="py-2 px-2.5 font-bold text-oliva">
+                      <tr className="border-b border-verde-bosque/40 bg-menta">
+                        <th scope="col" className="py-2.5 px-3 font-bold text-verde-bosque">
                           Información nutricional
                         </th>
-                        <th scope="col" className="py-2 px-2.5 font-bold text-oliva text-right whitespace-nowrap">
+                        <th scope="col" className="py-2.5 px-3 font-bold text-verde-bosque text-right whitespace-nowrap">
                           Cantidad por porción
                         </th>
-                        <th scope="col" className="py-2 px-2.5 font-bold text-oliva text-right whitespace-nowrap">
+                        <th scope="col" className="py-2.5 px-3 font-bold text-verde-bosque text-right whitespace-nowrap">
                           % VD (*)
                         </th>
                       </tr>
                     </thead>
                     <tbody>
                       {producto.nutricion.filas.map((fila) => (
-                        <tr key={fila.nutriente} className="border-b border-dorado/40 last:border-b-0">
-                          <th scope="row" className="py-1.5 px-2.5 font-normal text-cacao-oliva">
+                        <tr key={fila.nutriente} className="border-b border-musgo/30 last:border-b-0">
+                          <th scope="row" className="py-2 px-3 font-normal text-verde-bosque">
                             {fila.nutriente}
                           </th>
-                          <td className="py-1.5 px-2.5 text-right tabular-nums text-cacao-oliva whitespace-nowrap">
-                            {fila.cantidad ?? <span className="completar text-[0.78em]">[COMPLETAR]</span>}
+                          <td className="py-2 px-3 text-right tabular-nums text-verde-bosque whitespace-nowrap">
+                            {fila.cantidad}
                           </td>
-                          <td className="py-1.5 px-2.5 text-right tabular-nums text-cacao-oliva whitespace-nowrap">
-                            {fila.vd ?? <span className="completar text-[0.78em]">[COMPLETAR]</span>}
+                          <td className="py-2 px-3 text-right tabular-nums text-verde-bosque whitespace-nowrap">
+                            {fila.vd}
                           </td>
                         </tr>
                       ))}
@@ -566,63 +326,38 @@ function TarjetaProducto({
                   </table>
                 </div>
 
-                <p className="mt-3 mb-0 text-[0.82rem] leading-snug text-cacao-oliva">
-                  {producto.nutricion.notaPie ?? <span className="completar">[COMPLETAR]</span>}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Precio y selector de cantidad compartido con el pedido */}
-      <div className="mt-auto pt-4 border-t border-dorado flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span className="block text-[0.82rem] font-bold text-oliva">Precio</span>
-          <span className="font-display font-extrabold text-[1.18rem] text-terracota tabular-nums">
-            {producto.precio !== null ? (
-              formatearPrecio(producto.precio)
+                {producto.nutricion.notaPie && (
+                  <p className="mt-3 mb-0 text-[0.84rem] leading-snug text-verde-bosque">
+                    {producto.nutricion.notaPie}
+                  </p>
+                )}
+              </>
             ) : (
-              <span className="completar">[COMPLETAR]</span>
+              <p className="m-0">
+                <span className="completar">[COMPLETAR]</span>
+              </p>
             )}
-          </span>
-        </div>
+          </section>
 
-        <div className="inline-flex items-center gap-1.5">
-          <button
-            type="button"
-            aria-label={`Quitar una unidad de ${producto.nombre}`}
-            onClick={() => onActualizarCantidad(producto.id, cantidad - 1)}
-            className="w-11 h-11 rounded-full bg-crema-claro border border-oliva/40 text-oliva hover:bg-crema active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
-          >
-            <Minus className="w-4 h-4" aria-hidden="true" />
-          </button>
+          {/* 2. INGREDIENTES */}
+          <section aria-label="Ingredientes" className="border-t border-musgo/40 pt-5">
+            <h3 className="font-display font-extrabold text-[0.95rem] tracking-wide uppercase text-verde-bosque m-0 mb-3">
+              INGREDIENTES
+            </h3>
 
-          <label htmlFor={`card-qty-${producto.id}-${inputIdSuffix}`} className="sr-only">
-            Cantidad de {producto.nombre}
-          </label>
-          <input
-            id={`card-qty-${producto.id}-${inputIdSuffix}`}
-            type="number"
-            min={0}
-            step={1}
-            inputMode="numeric"
-            value={cantidad}
-            onChange={(e) => onActualizarCantidad(producto.id, parseInt(e.target.value, 10))}
-            className="qty-input w-12 h-11 text-center font-display font-extrabold text-[1rem] text-cacao-oliva bg-crema-claro border border-oliva/40 rounded-xl tabular-nums"
-          />
-
-          <button
-            type="button"
-            aria-label={`Sumar una unidad de ${producto.nombre}`}
-            onClick={() => onActualizarCantidad(producto.id, cantidad + 1)}
-            className="w-11 h-11 rounded-full bg-crema-claro border border-oliva/40 text-oliva hover:bg-crema active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-          </button>
+            {producto.ingredientes ? (
+              <p className="m-0 text-[0.98rem] leading-relaxed text-verde-bosque">
+                {producto.ingredientes}
+              </p>
+            ) : (
+              <p className="m-0">
+                <span className="completar">[COMPLETAR]</span>
+              </p>
+            )}
+          </section>
         </div>
       </div>
-    </article>
+    </div>
   );
 }
 
@@ -643,14 +378,16 @@ export default function App() {
     productos?: string;
   }>({});
 
-  // Carrusel móvil
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const [indiceCarrusel, setIndiceCarrusel] = useState(0);
+  // Modal "Ver más" con rotulado
+  const [productoModal, setProductoModal] = useState<ProductoConfig | null>(null);
+  const modalTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  // Lightbox de fotos ampliadas
-  const [fotoAmpliada, setFotoAmpliada] = useState<{ src: string; alt: string } | null>(null);
-  const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
+  // Seguimiento vertical de pantallas de producto
+  const productosFeedRef = useRef<HTMLDivElement | null>(null);
+  const productSlideRefs = useRef<(HTMLElement | null)[]>([]);
+  const [indiceProductoActivo, setIndiceProductoActivo] = useState(0);
+  const [productosEnVista, setProductosEnVista] = useState(false);
+  const [ocultarDesliza, setOcultarDesliza] = useState(false);
 
   // Visibilidad de la sección #pedido para ocultar la barra fija inferior
   const pedidoSectionRef = useRef<HTMLElement | null>(null);
@@ -684,6 +421,58 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
+  // Observador de la lista vertical de productos (para indicador "1 de 5")
+  useEffect(() => {
+    const feedNode = productosFeedRef.current;
+    if (!feedNode || typeof IntersectionObserver === 'undefined') return;
+
+    const feedObserver = new IntersectionObserver(
+      ([entry]) => {
+        setProductosEnVista(entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    feedObserver.observe(feedNode);
+
+    const slideObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idxAttr = entry.target.getAttribute('data-product-index');
+            if (idxAttr !== null) {
+              setIndiceProductoActivo(parseInt(idxAttr, 10));
+            }
+          }
+        });
+      },
+      { threshold: 0.55 }
+    );
+
+    productSlideRefs.current.forEach((el) => {
+      if (el) slideObserver.observe(el);
+    });
+
+    return () => {
+      feedObserver.disconnect();
+      slideObserver.disconnect();
+    };
+  }, []);
+
+  // Ocultar ayuda "Desliza" apenas la persona empieza a desplazarse
+  useEffect(() => {
+    function handleScroll() {
+      const primerProducto = productSlideRefs.current[0];
+      if (!primerProducto) return;
+      const rect = primerProducto.getBoundingClientRect();
+      if (rect.top < -32) {
+        setOcultarDesliza(true);
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   // Observador para saber si la sección del pedido está visible
   useEffect(() => {
     const nodo = pedidoSectionRef.current;
@@ -693,77 +482,23 @@ export default function App() {
       ([entry]) => {
         setPedidoEnVista(entry.isIntersecting);
       },
-      { threshold: 0.1 }
+      { threshold: 0.08 }
     );
 
     observer.observe(nodo);
     return () => observer.disconnect();
   }, []);
 
-  // Control de teclado y foco en el lightbox
-  useEffect(() => {
-    if (!fotoAmpliada) return;
-
-    lightboxCloseRef.current?.focus();
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        cerrarFoto();
-      }
-    }
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [fotoAmpliada]);
-
-  function abrirFoto(src: string, alt: string, trigger: HTMLButtonElement) {
-    lightboxTriggerRef.current = trigger;
-    setFotoAmpliada({ src, alt });
+  function abrirModal(producto: ProductoConfig, trigger: HTMLButtonElement) {
+    modalTriggerRef.current = trigger;
+    setProductoModal(producto);
   }
 
-  function cerrarFoto() {
-    setFotoAmpliada(null);
+  function cerrarModal() {
+    setProductoModal(null);
     requestAnimationFrame(() => {
-      lightboxTriggerRef.current?.focus();
+      modalTriggerRef.current?.focus();
     });
-  }
-
-  function manejarScrollCarrusel() {
-    const track = carouselRef.current;
-    if (!track) return;
-    const tarjetas = Array.from(track.children) as HTMLElement[];
-    if (tarjetas.length === 0) return;
-
-    const centroTrack = track.scrollLeft + track.clientWidth / 2;
-    let mejorIndice = 0;
-    let menorDistancia = Infinity;
-
-    tarjetas.forEach((tarjeta, idx) => {
-      const centroTarjeta = tarjeta.offsetLeft + tarjeta.offsetWidth / 2;
-      const distancia = Math.abs(centroTrack - centroTarjeta);
-      if (distancia < menorDistancia) {
-        menorDistancia = distancia;
-        mejorIndice = idx;
-      }
-    });
-
-    setIndiceCarrusel(mejorIndice);
-  }
-
-  function irATarjetaCarrusel(indice: number) {
-    const track = carouselRef.current;
-    if (!track) return;
-    const tarjeta = track.children[indice] as HTMLElement | undefined;
-    if (!tarjeta) return;
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    track.scrollTo({
-      left: tarjeta.offsetLeft - 20,
-      behavior: prefersReduced ? 'auto' : 'smooth',
-    });
-    setIndiceCarrusel(indice);
   }
 
   const productosConMayor = useMemo(
@@ -861,20 +596,20 @@ export default function App() {
   const mostrarBarraFija = resumenPedido.totalUnidades > 0 && !pedidoEnVista;
 
   return (
-    <div className="min-h-screen bg-crema-claro text-cacao-oliva">
+    <div className="min-h-screen bg-base text-verde-bosque">
       <a
         href="#contenido-principal"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-oliva focus:text-crema-claro focus:px-4 focus:py-3 focus:rounded-md focus:font-bold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-verde-bosque focus:text-crema-lima focus:px-4 focus:py-3 focus:rounded-md focus:font-bold"
       >
         Ir al contenido principal
       </a>
 
       {/* Encabezado */}
-      <header className="bg-crema-claro border-b-2 border-dorado">
+      <header className="bg-base border-b border-musgo/60">
         <div className="max-w-[1120px] mx-auto px-5 md:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
           <a href="#inicio" className="inline-flex items-center gap-3 min-h-[44px] shrink-0">
             <LogoCircular sizeClass="w-12 h-12" />
-            <span className="font-display font-extrabold text-[1.08rem] text-oliva whitespace-nowrap">
+            <span className="font-display font-extrabold text-[1.08rem] text-verde-bosque whitespace-nowrap">
               Delfit Saludable
             </span>
           </a>
@@ -882,25 +617,25 @@ export default function App() {
           <nav aria-label="Navegación principal" className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <a
               href="#productos"
-              className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-oliva hover:text-cacao-oliva hover:underline underline-offset-4 whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-verde-bosque hover:text-musgo hover:underline underline-offset-4 whitespace-nowrap"
             >
               Productos
             </a>
             <a
               href="#quien-esta-detras"
-              className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-oliva hover:text-cacao-oliva hover:underline underline-offset-4 whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-verde-bosque hover:text-musgo hover:underline underline-offset-4 whitespace-nowrap"
             >
               Quién está detrás
             </a>
             <a
               href="#pedido"
-              className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-oliva hover:text-cacao-oliva hover:underline underline-offset-4 whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-verde-bosque hover:text-musgo hover:underline underline-offset-4 whitespace-nowrap"
             >
               Armar pedido
             </a>
             <a
               href="#preguntas"
-              className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-oliva hover:text-cacao-oliva hover:underline underline-offset-4 whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center font-bold text-[0.95rem] text-verde-bosque hover:text-musgo hover:underline underline-offset-4 whitespace-nowrap"
             >
               Preguntas
             </a>
@@ -909,29 +644,30 @@ export default function App() {
       </header>
 
       <main id="contenido-principal">
-        {/* 1. Hero: ¿Qué es y para quién es? — Solo tipografía sobre #FBF6EE */}
-        <section id="inicio" className="bg-crema-claro border-b border-dorado py-14 md:py-20">
+        {/* 1. Hero: composición tipográfica animada sobre Base #F4FBE4 */}
+        <section
+          id="inicio"
+          className="bg-base border-b border-musgo/50 py-14 md:py-20 overflow-x-clip"
+        >
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
             <div className="max-w-2xl">
               <h1 aria-label="Delfit Saludable" className="m-0 mb-8 inline-flex flex-col items-start select-none">
-                <span aria-hidden="true" className="hero-stacked-line block">
+                <span aria-hidden="true" className="hero-stacked-line hero-anim-del block">
                   DEL
                 </span>
                 <span aria-hidden="true" className="inline-flex flex-col items-center">
-                  <span className="hero-stacked-line block">FIT</span>
-                  <span className="hero-saludable block whitespace-nowrap">SALUDABLE</span>
+                  <span className="hero-stacked-line hero-anim-fit block">FIT</span>
+                  <span className="hero-saludable hero-anim-saludable block whitespace-nowrap">SALUDABLE</span>
                 </span>
               </h1>
 
-              <p className="text-[1.25rem] md:text-[1.45rem] font-bold text-oliva mb-3 leading-snug">
+              <p className="text-[1.25rem] md:text-[1.45rem] font-bold text-verde-bosque mb-3 leading-snug">
                 Nutrición hecha con intención
               </p>
 
-              <p className="text-[1.05rem] md:text-[1.125rem] leading-relaxed max-w-[60ch] mb-8">
-                Barritas proteicas sabor maní y chocolate{' '}
-                <span className="completar">[COMPLETAR validar contra el rotulado]</span>, waffles de vainilla,
-                waffles de avena y banana y más opciones hechas por una nutricionista para{' '}
-                <span className="completar">[COMPLETAR]</span>.
+              <p className="text-[1.05rem] md:text-[1.125rem] text-verde-bosque leading-relaxed max-w-[60ch] mb-8">
+                Barritas proteicas sabor maní y chocolate, waffles de vainilla, waffles de avena y banana y más
+                opciones hechas por una nutricionista para <span className="completar">[COMPLETAR]</span>.
               </p>
 
               <BotonArmarPedido />
@@ -943,138 +679,233 @@ export default function App() {
           </div>
         </section>
 
-        {/* 2. Problema: ¿Entienden lo que me pasa? */}
-        <section className="reveal bg-crema border-b border-dorado py-16 md:py-24" aria-labelledby="problema">
+        {/* 2. Problema: panel oscuro Verde bosque */}
+        <section
+          className="reveal focus-light bg-verde-bosque text-crema-lima border-b border-musgo py-16 md:py-24"
+          aria-labelledby="problema"
+        >
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-dorado mb-5" />
-            <h2 id="problema" className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight mb-5">
+            <hr className="w-16 border-t-2 border-lima mb-5" />
+            <h2
+              id="problema"
+              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-crema-lima mb-5"
+            >
               Cuando buscás algo para comer entre horas, querés saber qué elegís
             </h2>
-            <p className="max-w-[64ch] mb-6">
-              <span className="completar">[COMPLETAR]</span>
+            <p className="max-w-[64ch] mb-6 text-crema-lima">
+              <span className="completar-en-oscuro">[COMPLETAR]</span>
             </p>
 
             <ul className="grid grid-cols-1 gap-4 max-w-[70ch] list-none p-0 m-0">
-              <li className="bg-crema-claro border border-dorado/80 rounded-xl p-6 shadow-[0_4px_18px_rgba(43,42,18,0.04)]">
-                <span className="block font-bold text-oliva mb-1.5">Tu dolor real al elegir snacks</span>
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
+                <span className="block font-bold text-verde-bosque mb-1.5">Tu dolor real al elegir snacks</span>
                 <span className="completar">[COMPLETAR]</span>
               </li>
-              <li className="bg-crema-claro border border-dorado/80 rounded-xl p-6 shadow-[0_4px_18px_rgba(43,42,18,0.04)]">
-                <span className="block font-bold text-oliva mb-1.5">En tus propias palabras</span>
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
+                <span className="block font-bold text-verde-bosque mb-1.5">En tus propias palabras</span>
                 <p className="italic m-0">“<span className="completar">[COMPLETAR]</span>”</p>
               </li>
-              <li className="bg-crema-claro border border-dorado/80 rounded-xl p-6 shadow-[0_4px_18px_rgba(43,42,18,0.04)]">
-                <span className="block font-bold text-oliva mb-1.5">Qué te impulsa a comprar y qué te frena</span>
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
+                <span className="block font-bold text-verde-bosque mb-1.5">Qué te impulsa a comprar y qué te frena</span>
                 <span className="completar">[COMPLETAR]</span>
               </li>
             </ul>
 
-            <EnlaceSiguiente href="#productos">
-              Mirá los cinco productos con sus ingredientes y precios →
+            <EnlaceSiguiente href="#productos" oscuro>
+              Mirá los cinco productos →
             </EnlaceSiguiente>
           </div>
         </section>
 
-        {/* 3. Productos y precios: ¿Qué hay y cuánto cuesta? */}
-        <section className="reveal bg-crema-claro border-b border-dorado py-16 md:py-24" aria-labelledby="productos">
-          <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-dorado mb-5" />
-            <h2 id="productos" className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight mb-4">
-              Conocé cada producto, sus ingredientes y su precio antes de pedir
-            </h2>
-            <p className="max-w-[64ch] mb-8">
-              Acá tenés las cinco opciones con su presentación, conservación y el detalle de ingredientes y composición
-              en cada tarjeta.
-            </p>
-
-            {/* Carrusel con scroll-snap en celular / grilla de hasta 3 columnas en pantalla grande */}
-            <div
-              ref={carouselRef}
-              onScroll={manejarScrollCarrusel}
-              className="carousel-track flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-5 px-5 pb-3 lg:mx-0 lg:px-0 lg:pb-0 lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible lg:snap-none items-stretch"
-            >
-              {PRODUCTOS.map((producto) => (
-                <div
-                  key={producto.id}
-                  className="w-[85%] shrink-0 snap-center sm:w-[70%] md:w-[46%] lg:w-auto flex flex-col"
-                >
-                  <TarjetaProducto
-                    producto={producto}
-                    cantidad={cantidades[producto.id] ?? 0}
-                    onActualizarCantidad={actualizarCantidad}
-                    onAbrirFoto={abrirFoto}
-                    inputIdSuffix="catalogo"
-                  />
-                </div>
-              ))}
+        {/* 3. Productos: franja de título + 5 pantallas 100svh verticales + cierre con botón */}
+        <section aria-labelledby="productos" className="bg-base border-b border-musgo/50">
+          {/* Franja corta de título */}
+          <div className="bg-base py-12 md:py-16 border-b border-musgo/40">
+            <div className="max-w-[1120px] mx-auto px-5 md:px-8">
+              <hr className="w-16 border-t-2 border-lima mb-5" />
+              <h2
+                id="productos"
+                className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-verde-bosque mb-3"
+              >
+                Conocé cada producto y su precio antes de pedir
+              </h2>
+              <p className="max-w-[64ch] m-0 text-musgo font-bold">
+                Deslizá hacia abajo para recorrer los cinco productos.
+              </p>
             </div>
+          </div>
 
-            {/* Puntos indicadores del carrusel (solo en celular y tablet) */}
-            <div
-              className="mt-4 flex items-center justify-center gap-0.5 lg:hidden"
-              role="group"
-              aria-label="Indicadores de productos"
-            >
-              {PRODUCTOS.map((producto, idx) => (
-                <button
+          {/* Pantallas verticales a pantalla completa */}
+          <div ref={productosFeedRef} className="relative">
+            {/* Indicador fijo a un costado mientras se recorren los productos */}
+            {productosEnVista && (
+              <div
+                aria-live="polite"
+                aria-label={`Producto ${indiceProductoActivo + 1} de ${PRODUCTOS.length}`}
+                className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 bg-verde-bosque text-crema-lima border border-lima rounded-full px-3 py-1.5 text-[0.82rem] font-display font-extrabold tabular-nums shadow-[0_6px_18px_rgba(31,63,10,0.22)] pointer-events-none"
+              >
+                {indiceProductoActivo + 1} de {PRODUCTOS.length}
+              </div>
+            )}
+
+            {PRODUCTOS.map((producto, idx) => {
+              const cantidad = cantidades[producto.id] ?? 0;
+              const esPrimero = idx === 0;
+
+              return (
+                <article
                   key={producto.id}
-                  type="button"
-                  onClick={() => irATarjetaCarrusel(idx)}
-                  aria-label={`Ir a ${producto.nombre}`}
-                  aria-current={indiceCarrusel === idx ? 'true' : undefined}
-                  className="w-11 h-11 flex items-center justify-center rounded-full cursor-pointer"
+                  data-product-index={idx}
+                  ref={(el) => {
+                    productSlideRefs.current[idx] = el;
+                  }}
+                  className="snap-start h-[100svh] bg-crema-lima border-b border-musgo/40 flex flex-col justify-between overflow-hidden"
                 >
-                  <span
-                    className={`block rounded-full transition-all duration-200 ${
-                      indiceCarrusel === idx ? 'w-6 h-2.5 bg-oliva' : 'w-2.5 h-2.5 bg-dorado/65'
-                    }`}
-                  />
-                </button>
-              ))}
-            </div>
+                  <div className="max-w-[1120px] w-full mx-auto px-5 md:px-10 py-5 sm:py-7 lg:py-10 flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-2 lg:gap-12 lg:items-center">
+                    {/* Foto completa sin recortar */}
+                    <div className="flex-1 min-h-0 w-full flex items-center justify-center mb-4 lg:mb-0 lg:h-full lg:max-h-[78svh]">
+                      {producto.foto ? (
+                        <img
+                          src={producto.foto}
+                          alt={producto.nombre}
+                          className="max-h-full max-w-full w-auto h-auto object-contain rounded-2xl shadow-[0_10px_30px_rgba(31,63,10,0.12)]"
+                          loading={esPrimero ? 'eager' : 'lazy'}
+                        />
+                      ) : (
+                        <EspacioFoto
+                          etiqueta="foto del producto"
+                          aspecto="aspect-[3/4]"
+                          className="h-full max-h-full w-auto max-w-full"
+                        />
+                      )}
+                    </div>
 
-            <div className="mt-10">
+                    {/* Datos simples: título, precio, selector, "Ver más" */}
+                    <div className="shrink-0 flex flex-col gap-3.5 sm:gap-4 lg:gap-5 pr-8 lg:pr-0">
+                      <h3 className="font-display font-extrabold text-[clamp(1.25rem,4.5vw,2.15rem)] leading-tight text-verde-bosque m-0">
+                        {esMarcadorCompletar(producto.nombre) ? (
+                          <span className="completar">{producto.nombre}</span>
+                        ) : (
+                          producto.nombre
+                        )}
+                      </h3>
+
+                      <p className="m-0 font-display font-extrabold text-[1.25rem] sm:text-[1.4rem] text-verde-bosque tabular-nums">
+                        {producto.precio !== null ? (
+                          formatearPrecio(producto.precio)
+                        ) : (
+                          <span className="completar text-[0.78em]">[COMPLETAR] precio</span>
+                        )}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            aria-label={`Quitar una unidad de ${producto.nombre}`}
+                            onClick={() => actualizarCantidad(producto.id, cantidad - 1)}
+                            className="w-11 h-11 rounded-full bg-base border-[1.5px] border-verde-bosque text-verde-bosque hover:bg-menta active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
+                          >
+                            <Minus className="w-4 h-4" aria-hidden="true" />
+                          </button>
+
+                          <label htmlFor={`card-qty-${producto.id}`} className="sr-only">
+                            Cantidad de {producto.nombre}
+                          </label>
+                          <input
+                            id={`card-qty-${producto.id}`}
+                            type="number"
+                            min={0}
+                            step={1}
+                            inputMode="numeric"
+                            value={cantidad}
+                            onChange={(e) => actualizarCantidad(producto.id, parseInt(e.target.value, 10))}
+                            className="qty-input w-12 h-11 text-center font-display font-extrabold text-[1.05rem] text-verde-bosque bg-base border-[1.5px] border-verde-bosque rounded-xl tabular-nums"
+                          />
+
+                          <button
+                            type="button"
+                            aria-label={`Sumar una unidad de ${producto.nombre}`}
+                            onClick={() => actualizarCantidad(producto.id, cantidad + 1)}
+                            className="w-11 h-11 rounded-full bg-base border-[1.5px] border-verde-bosque text-verde-bosque hover:bg-menta active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
+                          >
+                            <Plus className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={(e) => abrirModal(producto, e.currentTarget)}
+                          className="min-h-[44px] px-5 py-2.5 rounded-md bg-base hover:bg-menta active:scale-[0.98] text-verde-bosque font-bold text-[0.96rem] border-[1.5px] border-verde-bosque transition-all cursor-pointer whitespace-nowrap"
+                        >
+                          Ver más
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Ayuda "Desliza" en el primer producto (desaparece al desplazarse) */}
+                  {esPrimero && !ocultarDesliza && (
+                    <div className="shrink-0 pb-3.5 pt-1 flex items-center justify-center gap-1.5 text-verde-bosque font-bold text-[0.9rem]">
+                      <span>Desliza</span>
+                      <ArrowDown className="w-4 h-4 desliza-arrow" aria-hidden="true" />
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Cierre de la sección de productos con segundo botón "Armar mi pedido" */}
+          <div className="bg-base py-12 md:py-14">
+            <div className="max-w-[1120px] mx-auto px-5 md:px-8">
               <BotonArmarPedido />
+              <EnlaceSiguiente href="#beneficios">
+                Conocé qué ganás al elegir estas opciones →
+              </EnlaceSiguiente>
             </div>
-
-            <EnlaceSiguiente href="#beneficios">
-              Conocé qué ganás al elegir estas opciones →
-            </EnlaceSiguiente>
           </div>
         </section>
 
-        {/* 4. Beneficios: ¿Qué gano yo? */}
-        <section className="reveal bg-crema border-b border-dorado py-16 md:py-24" aria-labelledby="beneficios">
+        {/* 4. Beneficios: panel oscuro Verde bosque */}
+        <section
+          className="reveal focus-light bg-verde-bosque text-crema-lima border-b border-musgo py-16 md:py-24"
+          aria-labelledby="beneficios"
+        >
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-dorado mb-5" />
-            <h2 id="beneficios" className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight mb-4">
+            <hr className="w-16 border-t-2 border-lima mb-5" />
+            <h2
+              id="beneficios"
+              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-crema-lima mb-4"
+            >
               Practicidad, sabor y claridad en cada porción
             </h2>
-            <p className="max-w-[64ch] mb-8">
+            <p className="max-w-[64ch] mb-8 text-crema-lima">
               Pensado para que sepas qué estás comprando y armes tu pedido en pocos minutos.
             </p>
 
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-6 list-none p-0 m-0">
-              <li className="bg-salvia border border-oliva/20 rounded-2xl p-6 shadow-[0_6px_22px_rgba(43,42,18,0.05)]">
-                <h3 className="font-extrabold text-[1.18rem] text-oliva mb-2">Practicidad para tu rutina</h3>
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
+                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Practicidad para tu rutina</h3>
                 <p className="m-0">
                   Porciones listas para organizar tus momentos del día. <span className="completar">[COMPLETAR]</span>
                 </p>
               </li>
-              <li className="bg-salvia border border-oliva/20 rounded-2xl p-6 shadow-[0_6px_22px_rgba(43,42,18,0.05)]">
-                <h3 className="font-extrabold text-[1.18rem] text-oliva mb-2">Sabor en distintas opciones</h3>
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
+                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Sabor en distintas opciones</h3>
                 <p className="m-0">
-                  Variedad de productos y sabores para elegir según tu gusto: <span className="completar">[COMPLETAR]</span>.
+                  Variedad de productos y sabores para elegir según tu gusto:{' '}
+                  <span className="completar">[COMPLETAR]</span>.
                 </p>
               </li>
-              <li className="bg-salvia border border-oliva/20 rounded-2xl p-6 shadow-[0_6px_22px_rgba(43,42,18,0.05)]">
-                <h3 className="font-extrabold text-[1.18rem] text-oliva mb-2">Ingredientes a la vista</h3>
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
+                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Ingredientes a la vista</h3>
                 <p className="m-0">
-                  Cada producto muestra su presentación, ingredientes completos, alérgenos y conservación antes de pedir.
+                  Podés abrir el rotulado de cada producto antes de hacer tu pedido.
                 </p>
               </li>
-              <li className="bg-salvia border border-oliva/20 rounded-2xl p-6 shadow-[0_6px_22px_rgba(43,42,18,0.05)]">
-                <h3 className="font-extrabold text-[1.18rem] text-oliva mb-2">Facilidad para pedir</h3>
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
+                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Facilidad para pedir</h3>
                 <p className="m-0">
                   Sin crear cuenta ni completar registros largos: elegís las cantidades y enviás el mensaje listo por
                   WhatsApp.
@@ -1082,51 +913,48 @@ export default function App() {
               </li>
             </ul>
 
-            <EnlaceSiguiente href="#quien-esta-detras">
+            <EnlaceSiguiente href="#quien-esta-detras" oscuro>
               Conocé quién está detrás y cómo se elaboran los productos →
             </EnlaceSiguiente>
           </div>
         </section>
 
-        {/* 5. Quién está detrás: ¿Por qué Delfit? */}
-        <section className="reveal bg-crema-claro border-b border-dorado py-16 md:py-24" aria-labelledby="quien-esta-detras">
+        {/* 5. Quién está detrás: Base #F4FBE4 */}
+        <section className="reveal bg-base border-b border-musgo/50 py-16 md:py-24" aria-labelledby="quien-esta-detras">
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-dorado mb-5" />
+            <hr className="w-16 border-t-2 border-lima mb-5" />
             <h2
               id="quien-esta-detras"
-              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight mb-8"
+              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-verde-bosque mb-8"
             >
               Quién elabora cada pedido y cómo se trabaja en Delfit
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-8 items-start">
               <div className="max-w-[320px]">
-                <EspacioFoto etiqueta="foto profesional" aspecto="aspect-[3/4]" fondo="bg-crema" />
+                <EspacioFoto etiqueta="foto profesional" aspecto="aspect-[3/4]" />
               </div>
 
               <div className="max-w-[64ch]">
-                <p className="mb-4">
+                <p className="mb-4 text-verde-bosque">
                   Delfit Saludable es una marca de productos alimenticios hechos por una nutricionista.
                 </p>
-                <p className="mb-6">
-                  <strong className="text-oliva">Cómo se elaboran los productos:</strong>{' '}
+                <p className="mb-6 text-verde-bosque">
+                  <strong className="text-verde-bosque">Cómo se elaboran los productos:</strong>{' '}
                   <span className="completar">[COMPLETAR]</span>
                 </p>
 
-                <div className="bg-salvia border border-oliva/20 rounded-2xl p-6 shadow-[0_6px_22px_rgba(43,42,18,0.05)]">
-                  <h3 className="font-extrabold text-[1.15rem] text-oliva mb-3">Credenciales y recorrido</h3>
-                  <ul className="space-y-2.5 pl-5 m-0 list-disc">
+                <div className="bg-crema-lima border border-musgo/60 rounded-2xl p-6">
+                  <h3 className="font-extrabold text-[1.15rem] text-verde-bosque mb-3">Credenciales y recorrido</h3>
+                  <ul className="space-y-2.5 pl-5 m-0 list-disc text-verde-bosque">
                     <li>
-                      <strong className="text-oliva">Formación:</strong> Nutricionista —{' '}
-                      <span className="completar">[COMPLETAR]</span>
+                      <strong>Formación:</strong> Nutricionista — <span className="completar">[COMPLETAR]</span>
                     </li>
                     <li>
-                      <strong className="text-oliva">Matrícula:</strong>{' '}
-                      <span className="completar">[COMPLETAR]</span>
+                      <strong>Matrícula:</strong> <span className="completar">[COMPLETAR]</span>
                     </li>
                     <li>
-                      <strong className="text-oliva">Años de práctica:</strong>{' '}
-                      <span className="completar">[COMPLETAR]</span>
+                      <strong>Años de práctica:</strong> <span className="completar">[COMPLETAR]</span>
                     </li>
                   </ul>
                 </div>
@@ -1139,15 +967,18 @@ export default function App() {
           </div>
         </section>
 
-        {/* 6. Prueba social real: ¿Alguien como yo ya lo compró? */}
-        <section className="reveal bg-crema border-b border-dorado py-16 md:py-24" aria-labelledby="opiniones">
+        {/* 6. Prueba social real: Crema lima #E6FAC8 */}
+        <section className="reveal bg-crema-lima border-b border-musgo/50 py-16 md:py-24" aria-labelledby="opiniones">
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-dorado mb-5" />
-            <h2 id="opiniones" className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight mb-6">
+            <hr className="w-16 border-t-2 border-lima mb-5" />
+            <h2
+              id="opiniones"
+              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-verde-bosque mb-6"
+            >
               Lo que cuentan quienes ya eligieron Delfit
             </h2>
 
-            <div className="bg-salvia border border-oliva/20 rounded-2xl p-6 max-w-[68ch] shadow-[0_6px_22px_rgba(43,42,18,0.05)]">
+            <div className="bg-base border border-musgo/60 rounded-2xl p-6 max-w-[68ch]">
               <p className="m-0">
                 <span className="completar">[COMPLETAR]</span>
               </p>
@@ -1159,80 +990,85 @@ export default function App() {
           </div>
         </section>
 
-        {/* 7. Armá tu pedido: ¿Cómo compro? */}
+        {/* 7. Armá tu pedido: panel oscuro Verde bosque con tarjeta clara adentro */}
         <section
           ref={pedidoSectionRef}
-          className="reveal bg-crema-claro border-b border-dorado py-16 md:py-24"
+          className="reveal focus-light bg-verde-bosque text-crema-lima border-b border-musgo py-16 md:py-24"
           aria-labelledby="pedido"
         >
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-dorado mb-5" />
-            <h2 id="pedido" className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight mb-6">
+            <hr className="w-16 border-t-2 border-lima mb-5" />
+            <h2
+              id="pedido"
+              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-crema-lima mb-6"
+            >
               Armá tu pedido y envialo por WhatsApp
             </h2>
 
             {/* 3 pasos cortos */}
             <ol className="grid grid-cols-1 md:grid-cols-3 gap-5 list-none p-0 m-0 mb-8">
-              <li className="bg-crema border border-dorado/70 rounded-xl p-5 shadow-[0_4px_16px_rgba(43,42,18,0.04)]">
-                <span className="inline-block font-display font-extrabold text-[0.88rem] text-oliva border-b-2 border-dorado pb-1 mb-2">
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-xl p-5">
+                <span className="inline-block font-display font-extrabold text-[0.88rem] text-verde-bosque border-b-2 border-musgo pb-1 mb-2">
                   Paso 1
                 </span>
-                <p className="m-0 font-bold text-cacao-oliva">Elegí tus productos y cantidades.</p>
+                <p className="m-0 font-bold">Elegí tus productos y cantidades.</p>
               </li>
-              <li className="bg-crema border border-dorado/70 rounded-xl p-5 shadow-[0_4px_16px_rgba(43,42,18,0.04)]">
-                <span className="inline-block font-display font-extrabold text-[0.88rem] text-oliva border-b-2 border-dorado pb-1 mb-2">
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-xl p-5">
+                <span className="inline-block font-display font-extrabold text-[0.88rem] text-verde-bosque border-b-2 border-musgo pb-1 mb-2">
                   Paso 2
                 </span>
-                <p className="m-0 font-bold text-cacao-oliva">Completá tus datos de contacto y entrega.</p>
+                <p className="m-0 font-bold">Completá tus datos de contacto y entrega.</p>
               </li>
-              <li className="bg-crema border border-dorado/70 rounded-xl p-5 shadow-[0_4px_16px_rgba(43,42,18,0.04)]">
-                <span className="inline-block font-display font-extrabold text-[0.88rem] text-oliva border-b-2 border-dorado pb-1 mb-2">
+              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-xl p-5">
+                <span className="inline-block font-display font-extrabold text-[0.88rem] text-verde-bosque border-b-2 border-musgo pb-1 mb-2">
                   Paso 3
                 </span>
-                <p className="m-0 font-bold text-cacao-oliva">Enviá el mensaje prearmado por WhatsApp.</p>
+                <p className="m-0 font-bold">Enviá el mensaje prearmado por WhatsApp.</p>
               </li>
             </ol>
 
             {/* Reglas de venta */}
-            <div className="bg-salvia border border-oliva/20 rounded-2xl p-6 mb-10 shadow-[0_6px_22px_rgba(43,42,18,0.05)]">
-              <h3 className="font-extrabold text-[1.1rem] text-oliva mb-3">Condiciones de compra y entrega</h3>
+            <div className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6 mb-10">
+              <h3 className="font-extrabold text-[1.1rem] text-verde-bosque mb-3">
+                Condiciones de compra y entrega
+              </h3>
               <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 m-0 text-[0.96rem]">
                 <div>
-                  <dt className="font-bold text-oliva">Precio por cantidad</dt>
+                  <dt className="font-bold">Precio por cantidad</dt>
                   <dd className="m-0"><span className="completar">[COMPLETAR]</span></dd>
                 </div>
                 <div>
-                  <dt className="font-bold text-oliva">Pedido mínimo</dt>
+                  <dt className="font-bold">Pedido mínimo</dt>
                   <dd className="m-0"><span className="completar">[COMPLETAR]</span></dd>
                 </div>
                 <div>
-                  <dt className="font-bold text-oliva">Zonas de entrega</dt>
+                  <dt className="font-bold">Zonas de entrega</dt>
                   <dd className="m-0"><span className="completar">[COMPLETAR]</span></dd>
                 </div>
                 <div>
-                  <dt className="font-bold text-oliva">Costo de envío</dt>
+                  <dt className="font-bold">Costo de envío</dt>
                   <dd className="m-0"><span className="completar">[COMPLETAR]</span></dd>
                 </div>
                 <div>
-                  <dt className="font-bold text-oliva">Medios de pago</dt>
+                  <dt className="font-bold">Medios de pago</dt>
                   <dd className="m-0"><span className="completar">[COMPLETAR]</span></dd>
                 </div>
                 <div>
-                  <dt className="font-bold text-oliva">Tiempos de entrega</dt>
+                  <dt className="font-bold">Tiempos de entrega</dt>
                   <dd className="m-0"><span className="completar">[COMPLETAR]</span></dd>
                 </div>
               </dl>
             </div>
 
-            {/* Formulario interactivo de armado de pedido */}
+            {/* Tarjeta clara del formulario dentro del panel oscuro */}
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="max-w-[680px] mx-auto bg-white border border-oliva/35 rounded-2xl p-5 sm:p-7 md:p-8 shadow-[0_10px_32px_rgba(43,42,18,0.07)]"
+              className="max-w-[680px] mx-auto bg-base text-verde-bosque border-2 border-lima rounded-2xl p-5 sm:p-7 md:p-8 shadow-[0_14px_38px_rgba(0,0,0,0.22)] [&_:focus-visible]:outline-verde-bosque"
             >
               <div className="space-y-5">
                 <div>
-                  <label htmlFor="campo-nombre" className="block font-bold text-cacao-oliva mb-1.5">
+                  <label htmlFor="campo-nombre" className="block font-bold text-verde-bosque mb-1.5">
                     Nombre
                   </label>
                   <input
@@ -1250,19 +1086,19 @@ export default function App() {
                     placeholder="Tu nombre"
                     aria-invalid={Boolean(errores.nombre)}
                     aria-describedby={errores.nombre ? 'error-nombre' : undefined}
-                    className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-crema-claro border-[1.5px] text-cacao-oliva placeholder:text-cacao-oliva/75 text-[1rem] ${
-                      errores.nombre ? 'border-terracota' : 'border-dorado'
+                    className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-crema-lima/55 border-[1.5px] text-verde-bosque placeholder:text-verde-bosque/70 text-[1rem] ${
+                      errores.nombre ? 'border-error' : 'border-musgo'
                     }`}
                   />
                   {errores.nombre && (
-                    <p id="error-nombre" role="alert" className="mt-1.5 text-[0.92rem] font-bold text-terracota">
+                    <p id="error-nombre" role="alert" className="mt-1.5 text-[0.92rem] font-bold text-error">
                       Error: {errores.nombre}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="campo-telefono" className="block font-bold text-cacao-oliva mb-1.5">
+                  <label htmlFor="campo-telefono" className="block font-bold text-verde-bosque mb-1.5">
                     Teléfono
                   </label>
                   <input
@@ -1281,19 +1117,19 @@ export default function App() {
                     placeholder="Ej.: 3411234567"
                     aria-invalid={Boolean(errores.telefono)}
                     aria-describedby={errores.telefono ? 'error-telefono' : undefined}
-                    className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-crema-claro border-[1.5px] text-cacao-oliva placeholder:text-cacao-oliva/75 text-[1rem] ${
-                      errores.telefono ? 'border-terracota' : 'border-dorado'
+                    className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-crema-lima/55 border-[1.5px] text-verde-bosque placeholder:text-verde-bosque/70 text-[1rem] ${
+                      errores.telefono ? 'border-error' : 'border-musgo'
                     }`}
                   />
                   {errores.telefono && (
-                    <p id="error-telefono" role="alert" className="mt-1.5 text-[0.92rem] font-bold text-terracota">
+                    <p id="error-telefono" role="alert" className="mt-1.5 text-[0.92rem] font-bold text-error">
                       Error: {errores.telefono}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="campo-ciudad" className="block font-bold text-cacao-oliva mb-1.5">
+                  <label htmlFor="campo-ciudad" className="block font-bold text-verde-bosque mb-1.5">
                     Ciudad o barrio de entrega
                   </label>
                   <input
@@ -1303,20 +1139,20 @@ export default function App() {
                     value={ciudad}
                     onChange={(e) => setCiudad(e.target.value)}
                     placeholder="Ciudad y barrio donde recibís el pedido"
-                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-crema-claro border-[1.5px] border-dorado text-cacao-oliva placeholder:text-cacao-oliva/75 text-[1rem]"
+                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-crema-lima/55 border-[1.5px] border-musgo text-verde-bosque placeholder:text-verde-bosque/70 text-[1rem]"
                   />
                 </div>
               </div>
 
               {/* Bloque de productos dentro del formulario */}
-              <div className="mt-8 border-t border-dorado pt-6">
-                <h3 className="font-display font-extrabold text-[0.95rem] tracking-wide uppercase text-oliva mb-4">
+              <div className="mt-8 border-t border-musgo/50 pt-6">
+                <h3 className="font-display font-extrabold text-[0.95rem] tracking-wide uppercase text-verde-bosque mb-4">
                   Productos
                 </h3>
 
                 {/* Solo se muestra si al menos un producto tiene precioMayor y cantidadMayor definidos */}
                 {productosConMayor.length > 0 && (
-                  <div className="mb-5 bg-crema border border-dorado rounded-xl p-4 text-[0.96rem] text-cacao-oliva">
+                  <div className="mb-5 bg-menta border border-musgo rounded-xl p-4 text-[0.96rem] text-verde-bosque">
                     <p className="m-0">
                       Al alcanzar la cantidad indicada de un mismo producto, aplicamos el{' '}
                       <strong>precio por mayor</strong> automáticamente.
@@ -1324,7 +1160,7 @@ export default function App() {
                   </div>
                 )}
 
-                <div className="divide-y divide-dorado/70">
+                <div className="divide-y divide-musgo/40">
                   {resumenPedido.lineas.map(({ producto, cantidad, aplicaMayor, subtotal }) => {
                     const tieneMayor = producto.precioMayor !== null && producto.cantidadMayor !== null;
 
@@ -1332,32 +1168,27 @@ export default function App() {
                       <div key={producto.id} className="py-5 first:pt-1">
                         <div className="flex items-start gap-3.5">
                           {producto.foto ? (
-                            <button
-                              type="button"
-                              onClick={(e) => abrirFoto(producto.foto!, producto.nombre, e.currentTarget)}
-                              aria-label={`Ampliar foto de ${producto.nombre}`}
-                              className="w-16 h-16 rounded-xl border border-dorado/70 bg-crema-claro p-1 shrink-0 flex items-center justify-center cursor-zoom-in active:scale-95 transition-transform"
-                            >
+                            <div className="w-16 h-16 rounded-xl border border-musgo/60 bg-crema-lima p-1 shrink-0 flex items-center justify-center">
                               <img
                                 src={producto.foto}
                                 alt={producto.nombre}
                                 className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg"
                               />
-                            </button>
+                            </div>
                           ) : (
                             <div
                               role="img"
                               aria-label={`Espacio reservado para foto de ${producto.nombre}`}
-                              className="w-16 aspect-[3/4] rounded-xl border-2 border-dashed border-oliva/80 bg-crema-claro shrink-0 flex items-center justify-center p-1 text-center"
+                              className="w-16 aspect-[3/4] rounded-xl border-2 border-dashed border-verde-bosque/80 bg-crema-lima shrink-0 flex items-center justify-center p-1 text-center"
                             >
-                              <span className="text-[0.58rem] font-bold leading-tight text-oliva">
+                              <span className="text-[0.58rem] font-bold leading-tight text-verde-bosque">
                                 [COMPLETAR]
                               </span>
                             </div>
                           )}
 
                           <div className="min-w-0 flex-1">
-                            <p className="font-display font-extrabold text-[1.02rem] leading-snug text-oliva m-0">
+                            <p className="font-display font-extrabold text-[1.02rem] leading-snug text-verde-bosque m-0">
                               {esMarcadorCompletar(producto.nombre) ? (
                                 <span className="completar">{producto.nombre}</span>
                               ) : (
@@ -1365,15 +1196,9 @@ export default function App() {
                               )}
                             </p>
 
-                            {producto.notaNombre && (
-                              <p className="mt-1 mb-0">
-                                <span className="completar text-[0.82em]">{producto.notaNombre}</span>
-                              </p>
-                            )}
-
                             <p className="mt-1 mb-0 text-[0.96rem] tabular-nums">
                               {producto.precio !== null ? (
-                                <span className="font-bold text-terracota">
+                                <span className="font-bold text-verde-bosque">
                                   {formatearPrecio(producto.precio)}
                                 </span>
                               ) : (
@@ -1382,8 +1207,8 @@ export default function App() {
                             </p>
 
                             {tieneMayor && producto.precioMayor !== null && producto.cantidadMayor !== null && (
-                              <p className="mt-0.5 mb-0 text-[0.9rem] text-cacao-oliva tabular-nums">
-                                <strong className={aplicaMayor ? 'text-oliva' : ''}>
+                              <p className="mt-0.5 mb-0 text-[0.9rem] text-musgo tabular-nums">
+                                <strong className={aplicaMayor ? 'text-verde-bosque' : ''}>
                                   {formatearPrecio(producto.precioMayor)}
                                 </strong>{' '}
                                 por mayor · {producto.cantidadMayor}+ u.
@@ -1399,7 +1224,7 @@ export default function App() {
                               type="button"
                               aria-label={`Quitar una unidad de ${producto.nombre}`}
                               onClick={() => actualizarCantidad(producto.id, cantidad - 1)}
-                              className="w-11 h-11 rounded-full bg-crema border border-dorado text-oliva hover:bg-salvia active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
+                              className="w-11 h-11 rounded-full bg-crema-lima border border-verde-bosque text-verde-bosque hover:bg-menta active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
                             >
                               <Minus className="w-4 h-4" aria-hidden="true" />
                             </button>
@@ -1415,21 +1240,21 @@ export default function App() {
                               inputMode="numeric"
                               value={cantidad}
                               onChange={(e) => actualizarCantidad(producto.id, parseInt(e.target.value, 10))}
-                              className="qty-input w-14 h-11 text-center font-display font-extrabold text-[1.05rem] text-cacao-oliva bg-crema-claro border-[1.5px] border-dorado rounded-xl tabular-nums"
+                              className="qty-input w-14 h-11 text-center font-display font-extrabold text-[1.05rem] text-verde-bosque bg-crema-lima/55 border-[1.5px] border-musgo rounded-xl tabular-nums"
                             />
 
                             <button
                               type="button"
                               aria-label={`Sumar una unidad de ${producto.nombre}`}
                               onClick={() => actualizarCantidad(producto.id, cantidad + 1)}
-                              className="w-11 h-11 rounded-full bg-crema border border-dorado text-oliva hover:bg-salvia active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
+                              className="w-11 h-11 rounded-full bg-crema-lima border border-verde-bosque text-verde-bosque hover:bg-menta active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
                             >
                               <Plus className="w-4 h-4" aria-hidden="true" />
                             </button>
                           </div>
 
                           <span
-                            className="font-display font-extrabold text-[1rem] text-cacao-oliva tabular-nums"
+                            className="font-display font-extrabold text-[1rem] text-verde-bosque tabular-nums"
                             aria-label={`Subtotal de ${producto.nombre}`}
                           >
                             {subtotal !== null ? formatearPrecio(subtotal) : '—'}
@@ -1441,33 +1266,33 @@ export default function App() {
                 </div>
 
                 {errores.productos && (
-                  <p role="alert" className="mt-3 text-[0.95rem] font-bold text-terracota">
+                  <p role="alert" className="mt-3 text-[0.95rem] font-bold text-error">
                     Error: {errores.productos}
                   </p>
                 )}
 
                 {/* Total */}
-                <div className="mt-6 bg-crema-claro border border-dorado rounded-xl px-5 py-4 flex items-center justify-between gap-4">
-                  <span className="font-display font-extrabold text-[1.1rem] text-cacao-oliva">
+                <div className="mt-6 bg-crema-lima border border-musgo rounded-xl px-5 py-4 flex items-center justify-between gap-4">
+                  <span className="font-display font-extrabold text-[1.1rem] text-verde-bosque">
                     Total del pedido
                   </span>
                   <span
                     key={resumenPedido.total}
-                    className="total-animate font-display font-extrabold text-[1.4rem] text-terracota tabular-nums"
+                    className="total-animate font-display font-extrabold text-[1.4rem] text-verde-bosque tabular-nums"
                   >
                     {formatearPrecio(resumenPedido.total)}
                   </span>
                 </div>
 
                 {resumenPedido.haySinPrecio && (
-                  <p className="mt-2.5 text-[0.9rem] text-cacao-oliva">
+                  <p className="mt-2.5 text-[0.9rem] text-verde-bosque">
                     Los productos con precio pendiente no se suman al total; los confirmamos por WhatsApp.
                   </p>
                 )}
 
                 {/* Aviso de envío */}
-                <div className="mt-3 bg-crema border border-dorado rounded-xl px-5 py-4">
-                  <p className="m-0 text-[0.96rem] text-cacao-oliva">
+                <div className="mt-3 bg-menta border border-musgo rounded-xl px-5 py-4">
+                  <p className="m-0 text-[0.96rem] text-verde-bosque">
                     <span className="completar">[COMPLETAR condiciones de envío]</span>
                   </p>
                 </div>
@@ -1475,7 +1300,7 @@ export default function App() {
 
               {/* Observaciones */}
               <div className="mt-6">
-                <label htmlFor="campo-observaciones" className="block font-bold text-cacao-oliva mb-1.5">
+                <label htmlFor="campo-observaciones" className="block font-bold text-verde-bosque mb-1.5">
                   Observaciones
                 </label>
                 <textarea
@@ -1485,72 +1310,72 @@ export default function App() {
                   value={observaciones}
                   onChange={(e) => setObservaciones(e.target.value)}
                   placeholder="Horario de entrega, referencias, aclaraciones..."
-                  className="w-full px-4 py-3 rounded-xl bg-crema-claro border-[1.5px] border-dorado text-cacao-oliva placeholder:text-cacao-oliva/75 text-[1rem] resize-y"
+                  className="w-full px-4 py-3 rounded-xl bg-crema-lima/55 border-[1.5px] border-musgo text-verde-bosque placeholder:text-verde-bosque/70 text-[1rem] resize-y"
                 />
               </div>
 
-              {/* Botón de envío — único elemento verde #17794A con texto blanco */}
+              {/* Botón de envío — Verde bosque con texto Crema lima e ícono de WhatsApp */}
               <div className="mt-6">
                 <button
                   type="submit"
-                  className="w-full min-h-[52px] px-6 py-3.5 rounded-full bg-whatsapp hover:bg-whatsapp-oscuro active:scale-[0.98] text-white font-display font-extrabold text-[1.05rem] inline-flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+                  className="w-full min-h-[52px] px-6 py-3.5 rounded-full bg-verde-bosque hover:bg-musgo active:scale-[0.98] text-crema-lima font-display font-extrabold text-[1.05rem] inline-flex items-center justify-center gap-2.5 transition-all cursor-pointer"
                 >
                   <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <span>Enviar por WhatsApp</span>
                 </button>
-                <p className="mt-3 mb-0 text-center text-[0.92rem] text-cacao-oliva">
-                  Este formulario solo arma el mensaje de WhatsApp. No guardamos tus datos.
-                </p>
               </div>
             </form>
 
-            <p className="mt-6 max-w-[680px] mx-auto text-[0.96rem]">
-              <strong className="text-oliva">Qué pasa después de enviar:</strong>{' '}
-              <span className="completar">[COMPLETAR]</span>
+            <p className="mt-6 max-w-[680px] mx-auto text-[0.96rem] text-crema-lima">
+              <strong>Qué pasa después de enviar:</strong>{' '}
+              <span className="completar-en-oscuro">[COMPLETAR]</span>
             </p>
 
-            <EnlaceSiguiente href="#preguntas">
+            <EnlaceSiguiente href="#preguntas" oscuro>
               ¿Te quedó alguna duda antes de enviar? Mirá las respuestas →
             </EnlaceSiguiente>
           </div>
         </section>
 
-        {/* 8. Preguntas y objeciones: ¿Y si no me gusta? */}
-        <section className="reveal bg-crema border-b border-dorado py-16 md:py-24" aria-labelledby="preguntas">
+        {/* 8. Preguntas frecuentes (solo productos y cómo pedir) */}
+        <section className="reveal bg-crema-lima border-b border-musgo/50 py-16 md:py-24" aria-labelledby="preguntas">
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-dorado mb-5" />
-            <h2 id="preguntas" className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight mb-6">
+            <hr className="w-16 border-t-2 border-lima mb-5" />
+            <h2
+              id="preguntas"
+              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-verde-bosque mb-6"
+            >
               Respuestas claras a las dudas más frecuentes
             </h2>
 
             <div className="flex flex-col gap-3.5 max-w-[70ch]">
-              <details className="faq-item bg-salvia border border-oliva/30 rounded-xl px-5 shadow-[0_4px_16px_rgba(43,42,18,0.04)]">
-                <summary className="list-none cursor-pointer font-bold text-oliva py-4 min-h-[44px] flex items-center justify-between gap-4">
-                  ¿Qué pasa si no me gusta o mi pedido llega en mal estado?
+              <details className="faq-item bg-base border border-verde-bosque/40 rounded-xl px-5">
+                <summary className="list-none cursor-pointer font-bold text-verde-bosque py-4 min-h-[44px] flex items-center justify-between gap-4">
+                  ¿Cómo conservo los productos?
                 </summary>
-                <div className="border-t border-dorado/70 py-4">
+                <div className="border-t border-musgo/40 py-4">
                   <p className="m-0">
                     <span className="completar">[COMPLETAR]</span>
                   </p>
                 </div>
               </details>
 
-              <details className="faq-item bg-salvia border border-oliva/30 rounded-xl px-5 shadow-[0_4px_16px_rgba(43,42,18,0.04)]">
-                <summary className="list-none cursor-pointer font-bold text-oliva py-4 min-h-[44px] flex items-center justify-between gap-4">
-                  <span className="completar">[COMPLETAR]</span>
+              <details className="faq-item bg-base border border-verde-bosque/40 rounded-xl px-5">
+                <summary className="list-none cursor-pointer font-bold text-verde-bosque py-4 min-h-[44px] flex items-center justify-between gap-4">
+                  ¿Con cuánta anticipación hago mi pedido?
                 </summary>
-                <div className="border-t border-dorado/70 py-4">
+                <div className="border-t border-musgo/40 py-4">
                   <p className="m-0">
                     <span className="completar">[COMPLETAR]</span>
                   </p>
                 </div>
               </details>
 
-              <details className="faq-item bg-salvia border border-oliva/30 rounded-xl px-5 shadow-[0_4px_16px_rgba(43,42,18,0.04)]">
-                <summary className="list-none cursor-pointer font-bold text-oliva py-4 min-h-[44px] flex items-center justify-between gap-4">
-                  <span className="completar">[COMPLETAR]</span>
+              <details className="faq-item bg-base border border-verde-bosque/40 rounded-xl px-5">
+                <summary className="list-none cursor-pointer font-bold text-verde-bosque py-4 min-h-[44px] flex items-center justify-between gap-4">
+                  ¿Puedo combinar distintos productos en el mismo pedido?
                 </summary>
-                <div className="border-t border-dorado/70 py-4">
+                <div className="border-t border-musgo/40 py-4">
                   <p className="m-0">
                     <span className="completar">[COMPLETAR]</span>
                   </p>
@@ -1564,111 +1389,76 @@ export default function App() {
           </div>
         </section>
 
-        {/* 9. Llamado final: ¿Cómo empiezo? */}
-        <section className="reveal bg-crema-claro border-b border-dorado py-16 md:py-24" aria-labelledby="empezar">
+        {/* 9. Llamado final */}
+        <section className="reveal bg-base border-b border-musgo/50 py-16 md:py-24" aria-labelledby="empezar">
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <div className="bg-crema border-2 border-oliva rounded-2xl p-7 md:p-10 max-w-[68ch] shadow-[0_8px_28px_rgba(43,42,18,0.06)]">
-              <hr className="w-16 border-t-2 border-dorado mb-5" />
-              <h2 id="empezar" className="font-extrabold text-[clamp(1.6rem,3.6vw,2.2rem)] leading-tight mb-4">
+            <div className="bg-menta border-2 border-verde-bosque rounded-2xl p-7 md:p-10 max-w-[68ch]">
+              <hr className="w-16 border-t-2 border-verde-bosque mb-5" />
+              <h2
+                id="empezar"
+                className="font-extrabold text-[clamp(1.6rem,3.6vw,2.2rem)] leading-tight text-verde-bosque mb-4"
+              >
                 Elegí tus favoritos y prepará tu mensaje en un minuto
               </h2>
-              <p className="mb-6">
+              <p className="mb-6 text-verde-bosque">
                 Seleccioná los productos en el formulario y enviá tu pedido directo por WhatsApp.
               </p>
               <BotonArmarPedido />
             </div>
-
-            <EnlaceSiguiente href="#legal">
-              Consultá el aviso legal y los datos de contacto →
-            </EnlaceSiguiente>
           </div>
         </section>
       </main>
 
-      {/* 10. Pie legal: ¿Es seguro? */}
-      <footer className={`bg-crema-claro py-12 md:py-16 ${mostrarBarraFija ? 'pb-28 md:pb-24' : ''}`} aria-labelledby="legal">
-        <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-          <div className="flex items-center gap-3.5 mb-6">
-            <LogoCircular sizeClass="w-14 h-14" />
-            <span className="font-display font-extrabold text-[1.15rem] text-oliva">Delfit Saludable</span>
+      {/* Pie simple: logo, enlace a Instagram con [COMPLETAR] y enlace a WhatsApp */}
+      <footer
+        className={`focus-light bg-verde-bosque text-crema-lima py-10 md:py-12 ${
+          mostrarBarraFija ? 'pb-28 md:pb-24' : ''
+        }`}
+      >
+        <div className="max-w-[1120px] mx-auto px-5 md:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+          <a href="#inicio" className="inline-flex items-center gap-3 min-h-[44px] shrink-0">
+            <LogoCircular sizeClass="w-12 h-12" />
+            <span className="font-display font-extrabold text-[1.1rem] text-crema-lima whitespace-nowrap">
+              Delfit Saludable
+            </span>
+          </a>
+
+          <div className="flex flex-wrap items-center gap-5">
+            <a
+              href="[COMPLETAR]"
+              className="inline-flex items-center gap-2 min-h-[44px] font-bold text-crema-lima hover:text-lima underline underline-offset-4"
+            >
+              <span>Instagram</span>
+              <span className="completar-en-oscuro text-[0.82em]">[COMPLETAR]</span>
+            </a>
+
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMERO}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 min-h-[44px] font-bold text-crema-lima hover:text-lima underline underline-offset-4"
+            >
+              <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span>WhatsApp</span>
+            </a>
           </div>
-
-          <hr className="w-16 border-t-2 border-dorado mb-5" />
-          <h2 id="legal" className="font-extrabold text-[clamp(1.4rem,3vw,1.9rem)] leading-tight mb-5">
-            Comprá con tranquilidad: información legal y de contacto
-          </h2>
-
-          <div className="bg-crema border border-dorado rounded-xl p-5 max-w-[70ch] mb-8">
-            <p className="m-0">
-              El contenido de esta página es informativo y no reemplaza la consulta con un profesional de la salud.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <ul className="list-none p-0 m-0 space-y-2.5">
-              <li>
-                <strong className="text-oliva">País:</strong> <span className="completar">[COMPLETAR]</span>
-              </li>
-              <li>
-                <strong className="text-oliva">Responsable:</strong> <span className="completar">[COMPLETAR]</span>
-              </li>
-              <li>
-                <strong className="text-oliva">Contacto:</strong> <span className="completar">[COMPLETAR]</span>
-              </li>
-              <li>
-                <strong className="text-oliva">Habilitación o registro de los productos:</strong>{' '}
-                <span className="completar">[COMPLETAR]</span>
-              </li>
-            </ul>
-
-            <ul className="list-none p-0 m-0 space-y-2.5">
-              <li>
-                <strong className="text-oliva">Política de privacidad:</strong>{' '}
-                <a href="[COMPLETAR]" className="inline-flex items-center min-h-[44px] underline underline-offset-4">
-                  <span className="completar">[COMPLETAR]</span>
-                </a>
-              </li>
-              <li>
-                <strong className="text-oliva">Términos de venta:</strong>{' '}
-                <a href="[COMPLETAR]" className="inline-flex items-center min-h-[44px] underline underline-offset-4">
-                  <span className="completar">[COMPLETAR]</span>
-                </a>
-              </li>
-              <li>
-                <strong className="text-oliva">Aviso legal:</strong>{' '}
-                <a href="[COMPLETAR]" className="inline-flex items-center min-h-[44px] underline underline-offset-4">
-                  <span className="completar">[COMPLETAR]</span>
-                </a>
-              </li>
-              <li>
-                <strong className="text-oliva">Instagram:</strong>{' '}
-                <a href="[COMPLETAR]" className="inline-flex items-center min-h-[44px] underline underline-offset-4">
-                  <span className="completar">[COMPLETAR]</span>
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <p className="mt-8 pt-5 border-t border-dorado text-[0.95rem]">
-            Delfit Saludable · <span className="completar">[COMPLETAR]</span>
-          </p>
         </div>
       </footer>
 
-      {/* Barra fija contextual inferior (solo si hay >= 1 producto y #pedido no está a la vista) */}
+      {/* Barra fija contextual inferior */}
       {mostrarBarraFija && (
         <aside
           aria-label="Resumen rápido del pedido"
-          className="fixed bottom-0 inset-x-0 z-40 bg-crema-claro border-t-2 border-oliva shadow-[0_-6px_24px_rgba(43,42,18,0.12)]"
+          className="focus-light fixed bottom-0 inset-x-0 z-40 bg-verde-bosque text-crema-lima border-t-2 border-lima shadow-[0_-6px_24px_rgba(31,63,10,0.22)]"
         >
           <div className="max-w-[1120px] mx-auto px-5 md:px-8 py-3 flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="m-0 text-[0.85rem] font-bold text-oliva leading-tight">
+              <p className="m-0 text-[0.85rem] font-bold text-crema-lima leading-tight">
                 {resumenPedido.totalUnidades === 1
                   ? '1 producto elegido'
                   : `${resumenPedido.totalUnidades} productos elegidos`}
               </p>
-              <p className="m-0 font-display font-extrabold text-[1.15rem] text-terracota tabular-nums leading-tight">
+              <p className="m-0 font-display font-extrabold text-[1.15rem] text-lima tabular-nums leading-tight">
                 <span key={resumenPedido.total} className="total-animate">
                   {formatearPrecio(resumenPedido.total)}
                 </span>
@@ -1677,7 +1467,7 @@ export default function App() {
 
             <a
               href="#pedido"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-oliva hover:bg-oliva-oscuro active:scale-[0.97] text-crema-claro font-bold text-[0.95rem] rounded-md border border-oliva transition-all whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-lima hover:bg-menta active:scale-[0.97] text-verde-bosque font-bold text-[0.95rem] rounded-md border border-lima transition-all whitespace-nowrap shrink-0"
             >
               Ver mi pedido
             </a>
@@ -1685,37 +1475,8 @@ export default function App() {
         </aside>
       )}
 
-      {/* Modal lightbox para foto ampliada */}
-      {fotoAmpliada && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Foto ampliada de ${fotoAmpliada.alt}`}
-          onClick={cerrarFoto}
-          className="fixed inset-0 z-50 bg-cacao-oliva/80 flex items-center justify-center p-4 sm:p-6"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center justify-center"
-          >
-            <button
-              ref={lightboxCloseRef}
-              type="button"
-              onClick={cerrarFoto}
-              aria-label="Cerrar foto ampliada"
-              className="self-end mb-3 w-11 h-11 rounded-full bg-crema-claro text-oliva border-2 border-oliva hover:bg-crema active:scale-95 flex items-center justify-center transition-all cursor-pointer"
-            >
-              <X className="w-5 h-5" aria-hidden="true" />
-            </button>
-
-            <img
-              src={fotoAmpliada.src}
-              alt={fotoAmpliada.alt}
-              className="max-w-full max-h-[78vh] w-auto h-auto object-contain rounded-xl bg-crema-claro p-1.5 shadow-[0_12px_40px_rgba(43,42,18,0.28)]"
-            />
-          </div>
-        </div>
-      )}
+      {/* Hoja inferior (móvil) / Ventana centrada (escritorio) con rotulado */}
+      {productoModal && <ModalRotulado producto={productoModal} onClose={cerrarModal} />}
     </div>
   );
 }

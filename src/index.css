@@ -1,16 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-oliva: #46491a;
-  --color-oliva-oscuro: #333511;
-  --color-crema: #f5e5d6;
-  --color-crema-claro: #fbf6ee;
-  --color-cacao-oliva: #2b2a12;
-  --color-salvia: #e7e8cf;
-  --color-dorado: #989140;
-  --color-terracota: #a9471f;
-  --color-whatsapp: #17794a;
-  --color-whatsapp-oscuro: #115e39;
+  --color-verde-bosque: #1f3f0a;
+  --color-crema-lima: #e6fac8;
+  --color-menta: #bdebb1;
+  --color-lima: #9bc860;
+  --color-base: #f4fbe4;
+  --color-musgo: #4f7a2b;
+  --color-error: #9b1c1c;
 
   --font-display: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif-hero: "Playfair Display", Georgia, "Times New Roman", serif;
@@ -20,13 +17,15 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-snap-type: y proximity;
     font-size: 100%;
-    background-color: #fbf6ee;
+    background-color: #f4fbe4;
   }
 
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+      scroll-snap-type: none;
     }
 
     *,
@@ -42,8 +41,8 @@
     font-weight: 400;
     font-size: 16px;
     line-height: 1.65;
-    color: #2b2a12;
-    background-color: #fbf6ee;
+    color: #1f3f0a;
+    background-color: #f4fbe4;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -51,82 +50,174 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    color: #46491a;
     text-wrap: balance;
   }
 
   h2 {
-    scroll-margin-top: 5.5rem;
+    scroll-margin-top: 4.5rem;
   }
 
   :focus-visible {
-    outline: 3px solid #46491a;
+    outline: 3px solid #1f3f0a;
     outline-offset: 3px;
     border-radius: 4px;
+  }
+
+  .focus-light :focus-visible {
+    outline-color: #e6fac8;
   }
 }
 
 .completar {
   display: inline-block;
   padding: 0.08em 0.45em;
-  border: 1.5px dashed #46491a;
+  border: 1.5px dashed #1f3f0a;
   border-radius: 4px;
-  background-color: #fbf6ee;
-  color: #2b2a12;
+  background-color: #f4fbe4;
+  color: #1f3f0a;
   font-weight: 700;
   font-size: 0.9em;
   line-height: 1.38;
 }
 
+.completar-en-oscuro {
+  display: inline-block;
+  padding: 0.08em 0.45em;
+  border: 1.5px dashed #e6fac8;
+  border-radius: 4px;
+  background-color: #1f3f0a;
+  color: #e6fac8;
+  font-weight: 700;
+  font-size: 0.9em;
+  line-height: 1.38;
+}
+
+/* Hero tipográfico animado */
 .hero-stacked-line {
   font-family: var(--font-display);
   font-weight: 900;
-  color: #46491a;
+  color: #1f3f0a;
   letter-spacing: -0.04em;
   line-height: 0.8;
   text-transform: uppercase;
   font-size: clamp(5.8rem, 30vw, 12.5rem);
+  will-change: transform;
 }
 
 .hero-saludable {
   font-family: var(--font-serif-hero);
   font-style: italic;
   font-weight: 600;
-  color: #46491a;
+  color: #1f3f0a;
   text-transform: uppercase;
   line-height: 0.95;
   letter-spacing: 0.01em;
   margin-top: -0.14em;
-  /* Tamaño ajustado para igualar el ancho visual de "FIT" (aprox. 29% del tamaño de "FIT") */
   font-size: clamp(1.68rem, 8.7vw, 3.62rem);
+  will-change: transform;
 }
 
-details.faq-item summary::-webkit-details-marker {
-  display: none;
+@keyframes hero-enter-left {
+  0% {
+    transform: translateX(-110vw);
+  }
+  100% {
+    transform: translateX(0);
+  }
 }
 
-details.faq-item summary::after {
-  content: "+";
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.35rem;
-  line-height: 1;
-  color: #46491a;
-  flex-shrink: 0;
+@keyframes hero-enter-right {
+  0% {
+    transform: translateX(110vw);
+  }
+  100% {
+    transform: translateX(0);
+  }
 }
 
-details.faq-item[open] summary::after {
-  content: "−";
+@keyframes hero-loop-del {
+  0%,
+  37.5%,
+  58%,
+  100% {
+    transform: translateX(0);
+  }
+  47.5% {
+    transform: translateX(-34%);
+  }
 }
 
-/* Ocultar flechas nativas en inputs numéricos de cantidad */
-input[type="number"].qty-input::-webkit-inner-spin-button,
-input[type="number"].qty-input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
+@keyframes hero-loop-fit {
+  0%,
+  58%,
+  79%,
+  100% {
+    transform: translateX(0);
+  }
+  68.5% {
+    transform: translateX(34%);
+  }
 }
-input[type="number"].qty-input {
-  -moz-appearance: textfield;
+
+@keyframes hero-loop-saludable {
+  0%,
+  79%,
+  100% {
+    transform: translateX(0);
+  }
+  89.5% {
+    transform: translateX(-30%);
+  }
+}
+
+.hero-anim-del {
+  animation:
+    hero-enter-left 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0s both,
+    hero-loop-del 8s ease-in-out 1.15s infinite;
+}
+
+.hero-anim-fit {
+  animation:
+    hero-enter-right 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both,
+    hero-loop-fit 8s ease-in-out 1.15s infinite;
+}
+
+.hero-anim-saludable {
+  animation:
+    hero-enter-left 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both,
+    hero-loop-saludable 8s ease-in-out 1.15s infinite;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    transform: translateY(14px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.modal-sheet-anim {
+  animation: sheet-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (min-width: 768px) {
+  .modal-sheet-anim {
+    animation: dialog-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
 }
 
 /* Sutil entrada en pantalla con IntersectionObserver */
@@ -141,21 +232,6 @@ input[type="number"].qty-input {
 .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-/* Animación de altura para el panel desplegable de ingredientes */
-.accordion-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.accordion-panel.is-open {
-  grid-template-rows: 1fr;
-}
-
-.accordion-panel-inner {
-  overflow: hidden;
 }
 
 /* Animación sutil del total al cambiar */
@@ -176,17 +252,56 @@ input[type="number"].qty-input {
   animation: total-pop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Ocultar barra de scroll en carrusel móvil manteniendo desplazamiento táctil */
-.carousel-track {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+@keyframes bounce-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
 }
 
-.carousel-track::-webkit-scrollbar {
+.desliza-arrow {
+  animation: bounce-soft 1.6s ease-in-out infinite;
+}
+
+details.faq-item summary::-webkit-details-marker {
   display: none;
 }
 
+details.faq-item summary::after {
+  content: "+";
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #1f3f0a;
+  flex-shrink: 0;
+}
+
+details.faq-item[open] summary::after {
+  content: "−";
+}
+
+/* Ocultar flechas nativas en inputs numéricos de cantidad */
+input[type="number"].qty-input::-webkit-inner-spin-button,
+input[type="number"].qty-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"].qty-input {
+  -moz-appearance: textfield;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-anim-del,
+  .hero-anim-fit,
+  .hero-anim-saludable {
+    animation: none;
+    transform: translateX(0);
+  }
+
   .reveal,
   .reveal.is-visible {
     opacity: 1;
@@ -194,11 +309,9 @@ input[type="number"].qty-input {
     transition: none;
   }
 
-  .accordion-panel {
-    transition: none;
-  }
-
-  .total-animate {
+  .modal-sheet-anim,
+  .total-animate,
+  .desliza-arrow {
     animation: none;
   }
 }
