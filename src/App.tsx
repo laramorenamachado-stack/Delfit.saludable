@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, MessageCircle, Minus, Plus, X } from 'lucide-react';
+import { ArrowDown, ChevronDown, MessageCircle, Minus, Plus, X } from 'lucide-react';
 
 /**
  * Constante única para editar todos los productos, precios y rotulado en un solo lugar.
@@ -382,7 +382,12 @@ export default function App() {
   const [productoModal, setProductoModal] = useState<ProductoConfig | null>(null);
   const modalTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  // Seguimiento vertical de pantallas de producto
+  // Feedback del botón "Pedir" -> "Agregado"
+  const [agregadoIds, setAgregadoIds] = useState<Record<string, boolean>>({});
+  const [anuncioAgregado, setAnuncioAgregado] = useState('');
+  const agregadoTimeoutsRef = useRef<Record<string, number>>({});
+
+  // Seguimiento vertical de pantallas de producto (solo celular < 768px)
   const productosFeedRef = useRef<HTMLDivElement | null>(null);
   const productSlideRefs = useRef<(HTMLElement | null)[]>([]);
   const [indiceProductoActivo, setIndiceProductoActivo] = useState(0);
@@ -392,6 +397,14 @@ export default function App() {
   // Visibilidad de la sección #pedido para ocultar la barra fija inferior
   const pedidoSectionRef = useRef<HTMLElement | null>(null);
   const [pedidoEnVista, setPedidoEnVista] = useState(false);
+
+  // Limpiar temporizadores de "Agregado" al desmontar
+  useEffect(() => {
+    const timeouts = agregadoTimeoutsRef.current;
+    return () => {
+      Object.values(timeouts).forEach((timerId) => window.clearTimeout(timerId));
+    };
+  }, []);
 
   // Observador para animaciones suaves de entrada (.reveal)
   useEffect(() => {
@@ -499,6 +512,28 @@ export default function App() {
     requestAnimationFrame(() => {
       modalTriggerRef.current?.focus();
     });
+  }
+
+  function pedirProducto(producto: ProductoConfig) {
+    setCantidades((prev) => ({
+      ...prev,
+      [producto.id]: (prev[producto.id] ?? 0) + 1,
+    }));
+    if (errores.productos) {
+      setErrores((prev) => ({ ...prev, productos: undefined }));
+    }
+
+    setAgregadoIds((prev) => ({ ...prev, [producto.id]: true }));
+    setAnuncioAgregado(`Se agregó 1 unidad de ${producto.nombre} al pedido.`);
+
+    const anterior = agregadoTimeoutsRef.current[producto.id];
+    if (anterior) {
+      window.clearTimeout(anterior);
+    }
+    agregadoTimeoutsRef.current[producto.id] = window.setTimeout(() => {
+      setAgregadoIds((prev) => ({ ...prev, [producto.id]: false }));
+      delete agregadoTimeoutsRef.current[producto.id];
+    }, 1500);
   }
 
   const productosConMayor = useMemo(
@@ -644,10 +679,10 @@ export default function App() {
       </header>
 
       <main id="contenido-principal">
-        {/* 1. Hero: composición tipográfica animada sobre Base #F4FBE4 */}
+        {/* 1. Hero: colores invertidos (fondo Verde bosque #1F3F0A, título y texto Base #F4FBE4) */}
         <section
           id="inicio"
-          className="bg-base border-b border-musgo/50 py-14 md:py-20 overflow-x-clip"
+          className="focus-light bg-verde-bosque text-base border-b border-musgo py-14 md:py-20 overflow-x-clip"
         >
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
             <div className="max-w-2xl">
@@ -661,96 +696,67 @@ export default function App() {
                 </span>
               </h1>
 
-              <p className="text-[1.25rem] md:text-[1.45rem] font-bold text-verde-bosque mb-3 leading-snug">
+              <p className="text-[1.25rem] md:text-[1.45rem] font-bold text-base mb-3 leading-snug">
                 Nutrición hecha con intención
               </p>
 
-              <p className="text-[1.05rem] md:text-[1.125rem] text-verde-bosque leading-relaxed max-w-[60ch] mb-8">
-                Barritas proteicas sabor maní y chocolate, waffles de vainilla, waffles de avena y banana y más
-                opciones hechas por una nutricionista para <span className="completar">[COMPLETAR]</span>.
+              <p className="text-[1.05rem] md:text-[1.125rem] text-base leading-relaxed max-w-[60ch] mb-8">
+                Barritas proteicas sabor maní y chocolate, waffles de vainilla, de avena y banana y salados
               </p>
 
               <BotonArmarPedido />
             </div>
 
-            <EnlaceSiguiente href="#problema">
-              ¿Te cuesta elegir qué comer entre horas? Seguí leyendo →
-            </EnlaceSiguiente>
-          </div>
-        </section>
-
-        {/* 2. Problema: panel oscuro Verde bosque */}
-        <section
-          className="reveal focus-light bg-verde-bosque text-crema-lima border-b border-musgo py-16 md:py-24"
-          aria-labelledby="problema"
-        >
-          <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-lima mb-5" />
-            <h2
-              id="problema"
-              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-crema-lima mb-5"
-            >
-              Cuando buscás algo para comer entre horas, querés saber qué elegís
-            </h2>
-            <p className="max-w-[64ch] mb-6 text-crema-lima">
-              <span className="completar-en-oscuro">[COMPLETAR]</span>
+            <p className="mt-10 pt-5 border-t border-lima/60">
+              <a
+                href="#productos"
+                className="inline-flex items-center min-h-[44px] font-bold underline underline-offset-4 decoration-[1.5px] text-base hover:text-lima"
+              >
+                Mirá los cinco productos →
+              </a>
             </p>
-
-            <ul className="grid grid-cols-1 gap-4 max-w-[70ch] list-none p-0 m-0">
-              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
-                <span className="block font-bold text-verde-bosque mb-1.5">Tu dolor real al elegir snacks</span>
-                <span className="completar">[COMPLETAR]</span>
-              </li>
-              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
-                <span className="block font-bold text-verde-bosque mb-1.5">En tus propias palabras</span>
-                <p className="italic m-0">“<span className="completar">[COMPLETAR]</span>”</p>
-              </li>
-              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
-                <span className="block font-bold text-verde-bosque mb-1.5">Qué te impulsa a comprar y qué te frena</span>
-                <span className="completar">[COMPLETAR]</span>
-              </li>
-            </ul>
-
-            <EnlaceSiguiente href="#productos" oscuro>
-              Mirá los cinco productos →
-            </EnlaceSiguiente>
           </div>
         </section>
 
-        {/* 3. Productos: franja de título + 5 pantallas 100svh verticales + cierre con botón */}
+        {/* 2. Productos: 1 por pantalla (celular) / 2 por fila (tablet) / 3 por fila + 2 centrados (computadora) */}
         <section aria-labelledby="productos" className="bg-base border-b border-musgo/50">
-          {/* Franja corta de título */}
-          <div className="bg-base py-12 md:py-16 border-b border-musgo/40">
-            <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-              <hr className="w-16 border-t-2 border-lima mb-5" />
+          {/* Región aria-live para anunciar productos agregados */}
+          <div className="sr-only" aria-live="polite" aria-atomic="true">
+            {anuncioAgregado}
+          </div>
+
+          {/* Franja corta de título alineada a la izquierda con línea de acento Lima */}
+          <div className="bg-base pt-12 pb-6 md:pt-16 md:pb-8">
+            <div className="max-w-[1200px] mx-auto px-5 md:px-8">
               <h2
                 id="productos"
-                className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-verde-bosque mb-3"
+                className="font-extrabold text-[clamp(1.75rem,3.6vw,2.35rem)] leading-tight text-verde-bosque m-0 mb-3"
               >
-                Conocé cada producto y su precio antes de pedir
+                Productos
               </h2>
-              <p className="max-w-[64ch] m-0 text-musgo font-bold">
-                Deslizá hacia abajo para recorrer los cinco productos.
-              </p>
+              <div className="h-1.5 w-16 rounded-full bg-lima" aria-hidden="true" />
             </div>
           </div>
 
-          {/* Pantallas verticales a pantalla completa */}
-          <div ref={productosFeedRef} className="relative">
-            {/* Indicador fijo a un costado mientras se recorren los productos */}
+          {/* Contenedor responsivo de productos */}
+          <div
+            ref={productosFeedRef}
+            className="relative md:max-w-[1200px] md:mx-auto md:px-8 md:py-4 md:flex md:flex-wrap md:justify-center md:gap-6 lg:gap-8"
+          >
+            {/* Indicador fijo a un costado mientras se recorren los productos (solo celular < 768px) */}
             {productosEnVista && (
               <div
                 aria-live="polite"
                 aria-label={`Producto ${indiceProductoActivo + 1} de ${PRODUCTOS.length}`}
-                className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 bg-verde-bosque text-crema-lima border border-lima rounded-full px-3 py-1.5 text-[0.82rem] font-display font-extrabold tabular-nums shadow-[0_6px_18px_rgba(31,63,10,0.22)] pointer-events-none"
+                className="md:hidden fixed right-3 top-1/2 -translate-y-1/2 z-30 bg-verde-bosque text-crema-lima border border-lima rounded-full px-3 py-1.5 text-[0.8rem] font-display font-extrabold tabular-nums shadow-[0_6px_18px_rgba(31,63,10,0.22)] pointer-events-none"
               >
                 {indiceProductoActivo + 1} de {PRODUCTOS.length}
               </div>
             )}
 
             {PRODUCTOS.map((producto, idx) => {
-              const cantidad = cantidades[producto.id] ?? 0;
               const esPrimero = idx === 0;
+              const fueAgregado = Boolean(agregadoIds[producto.id]);
 
               return (
                 <article
@@ -759,30 +765,36 @@ export default function App() {
                   ref={(el) => {
                     productSlideRefs.current[idx] = el;
                   }}
-                  className="snap-start h-[100svh] bg-crema-lima border-b border-musgo/40 flex flex-col justify-between overflow-hidden"
+                  className="snap-start h-[100svh] p-4 flex flex-col justify-between bg-base md:snap-none md:h-auto md:p-0 md:bg-transparent md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)]"
                 >
-                  <div className="max-w-[1120px] w-full mx-auto px-5 md:px-10 py-5 sm:py-7 lg:py-10 flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-2 lg:gap-12 lg:items-center">
-                    {/* Foto completa sin recortar */}
-                    <div className="flex-1 min-h-0 w-full flex items-center justify-center mb-4 lg:mb-0 lg:h-full lg:max-h-[78svh]">
-                      {producto.foto ? (
-                        <img
-                          src={producto.foto}
-                          alt={producto.nombre}
-                          className="max-h-full max-w-full w-auto h-auto object-contain rounded-2xl shadow-[0_10px_30px_rgba(31,63,10,0.12)]"
-                          loading={esPrimero ? 'eager' : 'lazy'}
-                        />
-                      ) : (
-                        <EspacioFoto
-                          etiqueta="foto del producto"
-                          aspecto="aspect-[3/4]"
-                          className="h-full max-h-full w-auto max-w-full"
-                        />
-                      )}
+                  {/* Tarjeta estilo píldora y bordes 28px */}
+                  <div className="flex-1 min-h-0 flex flex-col bg-crema-lima rounded-[28px] shadow-[0_10px_30px_rgba(31,63,10,0.08)] overflow-hidden md:h-full">
+                    {/* Foto entera centrada sobre recuadro cuadrado Menta */}
+                    <div className="p-3 pb-0 md:p-4 md:pb-0 flex-1 min-h-0 flex items-center justify-center md:flex-none">
+                      <div className="w-full max-w-full max-h-full aspect-square rounded-[20px] bg-menta p-3 flex items-center justify-center overflow-hidden">
+                        {producto.foto ? (
+                          <img
+                            src={producto.foto}
+                            alt={producto.nombre}
+                            className="max-h-full max-w-full w-auto h-auto object-contain rounded-[14px]"
+                            loading={esPrimero ? 'eager' : 'lazy'}
+                          />
+                        ) : (
+                          <div
+                            role="img"
+                            aria-label={`Espacio reservado para foto de ${producto.nombre}`}
+                            className="w-full h-full border-2 border-dashed border-verde-bosque/70 rounded-[14px] flex flex-col items-center justify-center text-center p-4 gap-1.5 bg-base/55"
+                          >
+                            <span className="completar text-[0.8em]">[COMPLETAR]</span>
+                            <span className="text-sm font-bold text-verde-bosque">foto del producto</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
-                    {/* Datos simples: título, precio, selector, "Ver más" */}
-                    <div className="shrink-0 flex flex-col gap-3.5 sm:gap-4 lg:gap-5 pr-8 lg:pr-0">
-                      <h3 className="font-display font-extrabold text-[clamp(1.25rem,4.5vw,2.15rem)] leading-tight text-verde-bosque m-0">
+                    {/* Título, precio, botón Pedir y botón Ver más */}
+                    <div className="p-5 sm:p-6 shrink-0 flex flex-col gap-3 md:flex-1">
+                      <h3 className="font-display font-extrabold text-[1.22rem] sm:text-[1.32rem] leading-tight text-verde-bosque m-0">
                         {esMarcadorCompletar(producto.nombre) ? (
                           <span className="completar">{producto.nombre}</span>
                         ) : (
@@ -790,63 +802,40 @@ export default function App() {
                         )}
                       </h3>
 
-                      <p className="m-0 font-display font-extrabold text-[1.25rem] sm:text-[1.4rem] text-verde-bosque tabular-nums">
+                      <p className="m-0 font-display font-extrabold text-[1.5rem] sm:text-[1.68rem] leading-none text-verde-bosque tabular-nums">
                         {producto.precio !== null ? (
                           formatearPrecio(producto.precio)
                         ) : (
-                          <span className="completar text-[0.78em]">[COMPLETAR] precio</span>
+                          <span className="completar text-[0.66em]">[COMPLETAR] precio</span>
                         )}
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-3">
-                        <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            aria-label={`Quitar una unidad de ${producto.nombre}`}
-                            onClick={() => actualizarCantidad(producto.id, cantidad - 1)}
-                            className="w-11 h-11 rounded-full bg-base border-[1.5px] border-verde-bosque text-verde-bosque hover:bg-menta active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
-                          >
-                            <Minus className="w-4 h-4" aria-hidden="true" />
-                          </button>
-
-                          <label htmlFor={`card-qty-${producto.id}`} className="sr-only">
-                            Cantidad de {producto.nombre}
-                          </label>
-                          <input
-                            id={`card-qty-${producto.id}`}
-                            type="number"
-                            min={0}
-                            step={1}
-                            inputMode="numeric"
-                            value={cantidad}
-                            onChange={(e) => actualizarCantidad(producto.id, parseInt(e.target.value, 10))}
-                            className="qty-input w-12 h-11 text-center font-display font-extrabold text-[1.05rem] text-verde-bosque bg-base border-[1.5px] border-verde-bosque rounded-xl tabular-nums"
-                          />
-
-                          <button
-                            type="button"
-                            aria-label={`Sumar una unidad de ${producto.nombre}`}
-                            onClick={() => actualizarCantidad(producto.id, cantidad + 1)}
-                            className="w-11 h-11 rounded-full bg-base border-[1.5px] border-verde-bosque text-verde-bosque hover:bg-menta active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
-                          >
-                            <Plus className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                        </div>
+                      <div className="mt-auto pt-2 flex flex-col gap-3">
+                        <button
+                          type="button"
+                          onClick={() => pedirProducto(producto)}
+                          aria-label={`Pedir ${producto.nombre}`}
+                          className="w-full h-[56px] md:h-[52px] rounded-full bg-verde-bosque hover:bg-musgo active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 text-crema-lima font-display font-bold text-[1.05rem] transition-all cursor-pointer"
+                        >
+                          {fueAgregado ? 'Agregado' : 'Pedir'}
+                        </button>
 
                         <button
                           type="button"
+                          aria-haspopup="dialog"
                           onClick={(e) => abrirModal(producto, e.currentTarget)}
-                          className="min-h-[44px] px-5 py-2.5 rounded-md bg-base hover:bg-menta active:scale-[0.98] text-verde-bosque font-bold text-[0.96rem] border-[1.5px] border-verde-bosque transition-all cursor-pointer whitespace-nowrap"
+                          className="self-end inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-full border-2 border-verde-bosque bg-transparent text-verde-bosque hover:bg-menta active:scale-[0.98] motion-reduce:transition-none font-bold text-[0.95rem] transition-all cursor-pointer whitespace-nowrap"
                         >
-                          Ver más
+                          <span>Ver más</span>
+                          <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
                   </div>
 
-                  {/* Ayuda "Desliza" en el primer producto (desaparece al desplazarse) */}
+                  {/* Ayuda "Desliza" en el primer producto (solo celular, desaparece al desplazarse) */}
                   {esPrimero && !ocultarDesliza && (
-                    <div className="shrink-0 pb-3.5 pt-1 flex items-center justify-center gap-1.5 text-verde-bosque font-bold text-[0.9rem]">
+                    <div className="md:hidden shrink-0 pt-2.5 flex items-center justify-center gap-1.5 text-verde-bosque font-bold text-[0.9rem]">
                       <span>Desliza</span>
                       <ArrowDown className="w-4 h-4 desliza-arrow" aria-hidden="true" />
                     </div>
@@ -858,7 +847,7 @@ export default function App() {
 
           {/* Cierre de la sección de productos con segundo botón "Armar mi pedido" */}
           <div className="bg-base py-12 md:py-14">
-            <div className="max-w-[1120px] mx-auto px-5 md:px-8">
+            <div className="max-w-[1200px] mx-auto px-5 md:px-8">
               <BotonArmarPedido />
               <EnlaceSiguiente href="#beneficios">
                 Conocé qué ganás al elegir estas opciones →
@@ -1253,12 +1242,24 @@ export default function App() {
                             </button>
                           </div>
 
-                          <span
-                            className="font-display font-extrabold text-[1rem] text-verde-bosque tabular-nums"
-                            aria-label={`Subtotal de ${producto.nombre}`}
-                          >
-                            {subtotal !== null ? formatearPrecio(subtotal) : '—'}
-                          </span>
+                          <div className="flex items-center gap-3">
+                            {cantidad > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => actualizarCantidad(producto.id, 0)}
+                                aria-label={`Quitar ${producto.nombre} del pedido`}
+                                className="min-h-[44px] px-2.5 text-[0.9rem] font-bold text-error hover:underline underline-offset-4 cursor-pointer"
+                              >
+                                Quitar
+                              </button>
+                            )}
+                            <span
+                              className="font-display font-extrabold text-[1rem] text-verde-bosque tabular-nums"
+                              aria-label={`Subtotal de ${producto.nombre}`}
+                            >
+                              {subtotal !== null ? formatearPrecio(subtotal) : '—'}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     );

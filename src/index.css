@@ -22,6 +22,12 @@
     background-color: #f4fbe4;
   }
 
+  @media (min-width: 768px) {
+    html {
+      scroll-snap-type: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -96,7 +102,7 @@
 .hero-stacked-line {
   font-family: var(--font-display);
   font-weight: 900;
-  color: #1f3f0a;
+  color: #f4fbe4;
   letter-spacing: -0.04em;
   line-height: 0.8;
   text-transform: uppercase;
@@ -108,7 +114,7 @@
   font-family: var(--font-serif-hero);
   font-style: italic;
   font-weight: 600;
-  color: #1f3f0a;
+  color: #f4fbe4;
   text-transform: uppercase;
   line-height: 0.95;
   letter-spacing: 0.01em;
