@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ChevronDown, MessageCircle, Minus, Plus, X } from 'lucide-react';
+import { ArrowDown, ChevronDown, MessageCircle, Minus, Plus, Tag, X } from 'lucide-react';
 
 /**
  * Constante única para editar todos los productos, precios y rotulado en un solo lugar.
@@ -17,6 +17,8 @@ interface InfoNutricional {
   notaPie: string | null;
 }
 
+type ValorCompletar = '[COMPLETAR]';
+
 interface ProductoConfig {
   id: string;
   nombre: string;
@@ -24,16 +26,18 @@ interface ProductoConfig {
   foto: string | null;
   /** Precio unitario en pesos argentinos (ej: 4500) o null si falta */
   precio: number | null;
-  /** Precio unitario por mayor (ej: 3800) o null si no aplica o falta */
-  precioMayor: number | null;
-  /** Cantidad mínima de ese mismo producto para aplicar precioMayor (ej: 3) o null */
-  cantidadMayor: number | null;
+  /** Precio unitario por mayor (ej: 3800) o '[COMPLETAR]' si falta */
+  precioMayor: number | ValorCompletar;
+  /** Cantidad mínima de ese mismo producto para aplicar precioMayor (lee UNIDADES_MAYORISTA) */
+  cantidadMayor: number | ValorCompletar;
   nutricion: InfoNutricional | null;
   ingredientes: string | null;
 }
 
 const WHATSAPP_NUMERO = '5493413477727';
 const LOGO_SRC = '/images/logo-delfit.jpg';
+/** Cantidad mínima de unidades de un mismo producto para aplicar el precio por mayor */
+const UNIDADES_MAYORISTA: number | ValorCompletar = '[COMPLETAR]';
 
 const PRODUCTOS: ProductoConfig[] = [
   {
@@ -41,8 +45,8 @@ const PRODUCTOS: ProductoConfig[] = [
     nombre: 'Barritas proteicas sabor maní y chocolate',
     foto: '/images/barritas-mani-chocolate.jpg',
     precio: null, // COMPLETAR precio unitario (ej: 4500)
-    precioMayor: null, // COMPLETAR precio por mayor si aplica
-    cantidadMayor: null, // COMPLETAR cantidad mínima para precio por mayor
+    precioMayor: '[COMPLETAR]',
+    cantidadMayor: UNIDADES_MAYORISTA,
     nutricion: {
       porcion: '54 g (1 unidad)',
       filas: [
@@ -68,8 +72,8 @@ const PRODUCTOS: ProductoConfig[] = [
     nombre: 'Waffles de vainilla',
     foto: '/images/waffles-vainilla.jpg',
     precio: null, // COMPLETAR precio unitario
-    precioMayor: null, // COMPLETAR precio por mayor si aplica
-    cantidadMayor: null, // COMPLETAR cantidad mínima para precio por mayor
+    precioMayor: '[COMPLETAR]',
+    cantidadMayor: UNIDADES_MAYORISTA,
     nutricion: null, // COMPLETAR información nutricional del rotulado
     ingredientes: null, // COMPLETAR ingredientes del rotulado
   },
@@ -78,18 +82,18 @@ const PRODUCTOS: ProductoConfig[] = [
     nombre: 'Waffles de avena y banana',
     foto: null, // COMPLETAR foto del producto
     precio: null, // COMPLETAR precio unitario
-    precioMayor: null, // COMPLETAR precio por mayor si aplica
-    cantidadMayor: null, // COMPLETAR cantidad mínima para precio por mayor
+    precioMayor: '[COMPLETAR]',
+    cantidadMayor: UNIDADES_MAYORISTA,
     nutricion: null, // COMPLETAR información nutricional del rotulado
     ingredientes: null, // COMPLETAR ingredientes del rotulado
   },
   {
-    id: 'producto-4',
-    nombre: '[COMPLETAR producto 4]',
-    foto: null, // COMPLETAR foto del producto
+    id: 'waffle-salado',
+    nombre: 'Waffle salado',
+    foto: '/images/waffle-salado.jpg',
     precio: null, // COMPLETAR precio unitario
-    precioMayor: null, // COMPLETAR precio por mayor si aplica
-    cantidadMayor: null, // COMPLETAR cantidad mínima para precio por mayor
+    precioMayor: '[COMPLETAR]',
+    cantidadMayor: UNIDADES_MAYORISTA,
     nutricion: null, // COMPLETAR información nutricional del rotulado
     ingredientes: null, // COMPLETAR ingredientes del rotulado
   },
@@ -98,8 +102,8 @@ const PRODUCTOS: ProductoConfig[] = [
     nombre: '[COMPLETAR producto 5]',
     foto: null, // COMPLETAR foto del producto
     precio: null, // COMPLETAR precio unitario
-    precioMayor: null, // COMPLETAR precio por mayor si aplica
-    cantidadMayor: null, // COMPLETAR cantidad mínima para precio por mayor
+    precioMayor: '[COMPLETAR]',
+    cantidadMayor: UNIDADES_MAYORISTA,
     nutricion: null, // COMPLETAR información nutricional del rotulado
     ingredientes: null, // COMPLETAR ingredientes del rotulado
   },
@@ -114,8 +118,44 @@ function formatearPrecio(valor: number): string {
   return `$ ${monedaFormatter.format(valor)}`;
 }
 
+function esNumeroValido(valor: number | string | null | undefined): valor is number {
+  return typeof valor === 'number' && Number.isFinite(valor);
+}
+
 function esMarcadorCompletar(texto: string): boolean {
   return texto.trim().startsWith('[COMPLETAR');
+}
+
+function LineaPrecioMayor({
+  precioMayor,
+  cantidadMayor,
+  aplicado = false,
+}: {
+  precioMayor: number | ValorCompletar;
+  cantidadMayor: number | ValorCompletar;
+  aplicado?: boolean;
+}) {
+  return (
+    <p className="m-0 min-h-[1.6rem] flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 leading-snug tabular-nums">
+      <strong className="font-display font-extrabold text-[0.98rem] text-verde-bosque">
+        {esNumeroValido(precioMayor) ? (
+          formatearPrecio(precioMayor)
+        ) : (
+          <span className="completar text-[0.78em]">[COMPLETAR]</span>
+        )}
+      </strong>
+      <span className={`text-[0.86rem] ${aplicado ? 'font-bold text-verde-bosque' : 'text-musgo'}`}>
+        por mayor ·{' '}
+        {esNumeroValido(cantidadMayor) ? (
+          `${cantidadMayor}+ u.`
+        ) : (
+          <>
+            <span className="completar text-[0.84em]">[COMPLETAR]</span>+ u.
+          </>
+        )}
+      </span>
+    </p>
+  );
 }
 
 function LogoCircular({ sizeClass = 'w-12 h-12' }: { sizeClass?: string }) {
@@ -138,7 +178,7 @@ function BotonArmarPedido() {
   return (
     <a
       href="#pedido"
-      className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 bg-lima hover:bg-menta active:scale-[0.98] text-verde-bosque font-bold text-[1.05rem] rounded-md border-2 border-verde-bosque transition-all duration-150 whitespace-nowrap"
+      className="btn-tap inline-flex items-center justify-center min-h-[48px] px-7 py-3 bg-lima hover:bg-menta text-verde-bosque font-bold text-[1.05rem] rounded-md border-2 border-verde-bosque whitespace-nowrap"
     >
       Armar mi pedido
     </a>
@@ -198,6 +238,11 @@ function ModalRotulado({
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const dragStartYRef = useRef<number | null>(null);
+  const dragOffsetRef = useRef(0);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
@@ -243,7 +288,89 @@ function ModalRotulado({
     };
   }, [onClose]);
 
+  function startDrag(clientY: number) {
+    dragStartYRef.current = clientY;
+    dragOffsetRef.current = 0;
+    setIsDragging(true);
+  }
+
+  function moveDrag(clientY: number) {
+    if (dragStartYRef.current === null) return;
+    const delta = Math.max(0, clientY - dragStartYRef.current);
+    dragOffsetRef.current = delta;
+    setDragOffset(delta);
+  }
+
+  function endDrag() {
+    if (dragStartYRef.current === null) return;
+    const finalOffset = dragOffsetRef.current;
+    dragStartYRef.current = null;
+    dragOffsetRef.current = 0;
+    setIsDragging(false);
+    if (finalOffset > 90) {
+      onClose();
+    } else {
+      setDragOffset(0);
+    }
+  }
+
+  function handleHeaderTouchStart(e: React.TouchEvent<HTMLDivElement>) {
+    if (e.touches.length === 1) {
+      startDrag(e.touches[0].clientY);
+    }
+  }
+
+  function handleHeaderTouchMove(e: React.TouchEvent<HTMLDivElement>) {
+    if (dragStartYRef.current !== null && e.touches.length === 1) {
+      moveDrag(e.touches[0].clientY);
+    }
+  }
+
+  function handleBodyTouchStart(e: React.TouchEvent<HTMLDivElement>) {
+    if (e.touches.length === 1 && bodyRef.current && bodyRef.current.scrollTop <= 0) {
+      startDrag(e.touches[0].clientY);
+    }
+  }
+
+  function handleBodyTouchMove(e: React.TouchEvent<HTMLDivElement>) {
+    if (dragStartYRef.current === null || e.touches.length !== 1) return;
+    const delta = e.touches[0].clientY - dragStartYRef.current;
+    if (delta > 0 && bodyRef.current && bodyRef.current.scrollTop <= 0) {
+      dragOffsetRef.current = delta;
+      setDragOffset(delta);
+    } else if (delta < 0) {
+      dragStartYRef.current = null;
+      dragOffsetRef.current = 0;
+      setIsDragging(false);
+      setDragOffset(0);
+    }
+  }
+
+  function handlePointerDownHeader(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === 'touch') return;
+    if ((e.target as HTMLElement).closest('button')) return;
+    startDrag(e.clientY);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function handlePointerMoveHeader(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === 'touch') return;
+    moveDrag(e.clientY);
+  }
+
+  function handlePointerUpHeader(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === 'touch') return;
+    endDrag();
+  }
+
   const titleId = `modal-titulo-${producto.id}`;
+  const sheetStyle =
+    dragOffset > 0
+      ? {
+          transform: `translateY(${dragOffset}px)`,
+          transition: isDragging ? 'none' : 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
+        }
+      : undefined;
 
   return (
     <div
@@ -256,54 +383,96 @@ function ModalRotulado({
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
-        className="modal-sheet-anim w-full md:max-w-xl max-h-[88svh] bg-base text-verde-bosque border-t-2 md:border-2 border-verde-bosque rounded-t-3xl md:rounded-2xl flex flex-col shadow-[0_16px_48px_rgba(31,63,10,0.3)]"
+        style={sheetStyle}
+        className="modal-sheet-anim w-full md:max-w-xl max-h-[88svh] bg-base text-verde-bosque border-t-2 md:border-2 border-verde-bosque rounded-t-3xl md:rounded-2xl flex flex-col shadow-[0_16px_48px_rgba(31,63,10,0.3)] overflow-hidden"
       >
-        <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 pb-4 border-b border-musgo/50 shrink-0">
-          <h2 id={titleId} className="font-display font-extrabold text-[1.2rem] sm:text-[1.35rem] leading-snug text-verde-bosque m-0">
-            {esMarcadorCompletar(producto.nombre) ? (
-              <span className="completar">{producto.nombre}</span>
-            ) : (
-              producto.nombre
-            )}
-          </h2>
+        {/* Cabecera fija arriba con barrita de arrastre de 40 x 4 px */}
+        <div
+          onTouchStart={handleHeaderTouchStart}
+          onTouchMove={handleHeaderTouchMove}
+          onTouchEnd={endDrag}
+          onTouchCancel={endDrag}
+          onPointerDown={handlePointerDownHeader}
+          onPointerMove={handlePointerMoveHeader}
+          onPointerUp={handlePointerUpHeader}
+          onPointerCancel={endDrag}
+          className="shrink-0 border-b border-musgo/50 px-4 min-[400px]:px-5 pt-2.5 pb-4 touch-none select-none cursor-grab active:cursor-grabbing"
+        >
+          <div className="flex justify-center mb-3" aria-hidden="true">
+            <span className="block w-[40px] h-[4px] rounded-full bg-musgo" />
+          </div>
 
-          <button
-            ref={closeBtnRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="w-11 h-11 rounded-full bg-crema-lima text-verde-bosque border border-verde-bosque hover:bg-menta active:scale-95 flex items-center justify-center shrink-0 transition-all cursor-pointer"
-          >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
+          <div className="flex items-start justify-between gap-4">
+            <h2
+              id={titleId}
+              className="font-display font-extrabold text-[1.2rem] sm:text-[1.35rem] leading-snug text-verde-bosque m-0"
+            >
+              {esMarcadorCompletar(producto.nombre) ? (
+                <span className="completar">{producto.nombre}</span>
+              ) : (
+                producto.nombre
+              )}
+            </h2>
+
+            <button
+              ref={closeBtnRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar"
+              className="btn-tap w-11 h-11 rounded-full bg-crema-lima text-verde-bosque border border-verde-bosque hover:bg-menta flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
-        <div className="overflow-y-auto px-5 sm:px-6 py-5 space-y-6">
+        <div
+          ref={bodyRef}
+          onTouchStart={handleBodyTouchStart}
+          onTouchMove={handleBodyTouchMove}
+          onTouchEnd={endDrag}
+          onTouchCancel={endDrag}
+          className="box-border overflow-y-auto overflow-x-hidden px-4 min-[400px]:px-5 pt-4 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] space-y-6"
+        >
           {/* 1. INFORMACIÓN NUTRICIONAL */}
           <section aria-label="Información nutricional">
-            <h3 className="font-display font-extrabold text-[0.95rem] tracking-wide uppercase text-verde-bosque m-0 mb-3">
+            <h3 className="font-display font-extrabold text-[0.95rem] tracking-wide uppercase text-verde-bosque m-0">
               INFORMACIÓN NUTRICIONAL
             </h3>
 
             {producto.nutricion ? (
               <>
                 {producto.nutricion.porcion && (
-                  <p className="m-0 mb-3 text-[0.96rem] text-verde-bosque">
+                  <p className="mt-4 mb-3 text-[0.96rem] text-verde-bosque">
                     Porción: {producto.nutricion.porcion}
                   </p>
                 )}
 
-                <div className="overflow-x-auto rounded-xl border border-verde-bosque/40 bg-crema-lima/50">
-                  <table className="w-full border-collapse text-[0.9rem] text-left">
+                <div className="rounded-xl border border-verde-bosque/40 bg-crema-lima/50 overflow-hidden mt-3">
+                  <table className="w-full table-fixed border-collapse text-[15px] leading-snug text-left">
+                    <colgroup>
+                      <col className="w-[44%]" />
+                      <col className="w-[33%]" />
+                      <col className="w-[23%]" />
+                    </colgroup>
                     <thead>
                       <tr className="border-b border-verde-bosque/40 bg-menta">
-                        <th scope="col" className="py-2.5 px-3 font-bold text-verde-bosque">
+                        <th
+                          scope="col"
+                          className="py-[10px] px-[12px] font-bold text-verde-bosque whitespace-normal [overflow-wrap:anywhere] align-bottom"
+                        >
                           Información nutricional
                         </th>
-                        <th scope="col" className="py-2.5 px-3 font-bold text-verde-bosque text-right whitespace-nowrap">
+                        <th
+                          scope="col"
+                          className="py-[10px] px-[12px] font-bold text-verde-bosque text-right whitespace-normal [overflow-wrap:anywhere] align-bottom"
+                        >
                           Cantidad por porción
                         </th>
-                        <th scope="col" className="py-2.5 px-3 font-bold text-verde-bosque text-right whitespace-nowrap">
+                        <th
+                          scope="col"
+                          className="py-[10px] px-[12px] font-bold text-verde-bosque text-right whitespace-normal [overflow-wrap:anywhere] align-bottom"
+                        >
                           % VD (*)
                         </th>
                       </tr>
@@ -311,13 +480,16 @@ function ModalRotulado({
                     <tbody>
                       {producto.nutricion.filas.map((fila) => (
                         <tr key={fila.nutriente} className="border-b border-musgo/30 last:border-b-0">
-                          <th scope="row" className="py-2 px-3 font-normal text-verde-bosque">
+                          <th
+                            scope="row"
+                            className="py-[10px] px-[12px] font-normal text-verde-bosque whitespace-normal [overflow-wrap:anywhere] align-top"
+                          >
                             {fila.nutriente}
                           </th>
-                          <td className="py-2 px-3 text-right tabular-nums text-verde-bosque whitespace-nowrap">
+                          <td className="py-[10px] px-[12px] text-right tabular-nums text-verde-bosque whitespace-normal [overflow-wrap:anywhere] align-top">
                             {fila.cantidad}
                           </td>
-                          <td className="py-2 px-3 text-right tabular-nums text-verde-bosque whitespace-nowrap">
+                          <td className="py-[10px] px-[12px] text-right tabular-nums text-verde-bosque whitespace-normal [overflow-wrap:anywhere] align-top">
                             {fila.vd}
                           </td>
                         </tr>
@@ -333,7 +505,7 @@ function ModalRotulado({
                 )}
               </>
             ) : (
-              <p className="m-0">
+              <p className="mt-4 mb-0">
                 <span className="completar">[COMPLETAR]</span>
               </p>
             )}
@@ -385,6 +557,7 @@ export default function App() {
   // Feedback del botón "Pedir" -> "Agregado"
   const [agregadoIds, setAgregadoIds] = useState<Record<string, boolean>>({});
   const [anuncioAgregado, setAnuncioAgregado] = useState('');
+  const [reboteContador, setReboteContador] = useState(0);
   const agregadoTimeoutsRef = useRef<Record<string, number>>({});
 
   // Referencia al primer producto para ocultar la ayuda "Desliza" al desplazarse
@@ -479,6 +652,7 @@ export default function App() {
       ...prev,
       [producto.id]: (prev[producto.id] ?? 0) + 1,
     }));
+    setReboteContador((n) => n + 1);
     if (errores.productos) {
       setErrores((prev) => ({ ...prev, productos: undefined }));
     }
@@ -496,27 +670,38 @@ export default function App() {
     }, 1500);
   }
 
-  const productosConMayor = useMemo(
-    () => PRODUCTOS.filter((p) => p.precioMayor !== null && p.cantidadMayor !== null),
-    []
-  );
-
   const resumenPedido = useMemo(() => {
     const lineas = PRODUCTOS.map((producto) => {
       const cantidad = cantidades[producto.id] ?? 0;
+      const precioMayorNum = esNumeroValido(producto.precioMayor) ? producto.precioMayor : null;
+      const cantidadMayorNum =
+        esNumeroValido(producto.cantidadMayor) && producto.cantidadMayor > 0
+          ? producto.cantidadMayor
+          : null;
+
       const aplicaMayor =
         producto.precio !== null &&
-        producto.precioMayor !== null &&
-        producto.cantidadMayor !== null &&
-        cantidad >= producto.cantidadMayor;
+        precioMayorNum !== null &&
+        cantidadMayorNum !== null &&
+        cantidad >= cantidadMayorNum;
 
-      const precioAplicado = aplicaMayor ? producto.precioMayor : producto.precio;
+      const faltanMayor =
+        cantidadMayorNum !== null &&
+        precioMayorNum !== null &&
+        cantidad >= 1 &&
+        cantidad < cantidadMayorNum
+          ? cantidadMayorNum - cantidad
+          : 0;
+
+      const precioAplicado = aplicaMayor ? precioMayorNum : producto.precio;
       const subtotal = precioAplicado !== null ? precioAplicado * cantidad : null;
 
       return {
         producto,
         cantidad,
+        precioMayorNum,
         aplicaMayor,
+        faltanMayor,
         precioAplicado,
         subtotal,
       };
@@ -531,7 +716,11 @@ export default function App() {
 
   function actualizarCantidad(id: string, nuevaCantidad: number) {
     const limpia = Number.isNaN(nuevaCantidad) ? 0 : Math.max(0, Math.floor(nuevaCantidad));
+    const anterior = cantidades[id] ?? 0;
     setCantidades((prev) => ({ ...prev, [id]: limpia }));
+    if (limpia > anterior) {
+      setReboteContador((n) => n + 1);
+    }
     if (limpia > 0 && errores.productos) {
       setErrores((prev) => ({ ...prev, productos: undefined }));
     }
@@ -559,8 +748,9 @@ export default function App() {
     const detalleProductos = resumenPedido.lineas
       .filter((item) => item.cantidad > 0)
       .map((item) => {
+        const sufijoMayor = item.aplicaMayor ? ' (precio por mayor)' : '';
         const notaPrecio = item.producto.precio === null ? ' (precio a confirmar)' : '';
-        return `${item.cantidad} x ${item.producto.nombre}${notaPrecio}`;
+        return `${item.cantidad} x ${item.producto.nombre}${sufijoMayor}${notaPrecio}`;
       })
       .join('\n');
 
@@ -711,18 +901,19 @@ export default function App() {
                   ref={(el) => {
                     productSlideRefs.current[idx] = el;
                   }}
-                  className="snap-start min-h-[100svh] px-4 py-4 flex flex-col justify-center bg-base md:snap-none md:min-h-0 md:p-0 md:bg-transparent md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)]"
+                  className="reveal snap-start min-h-[100svh] px-4 py-4 flex flex-col justify-center bg-base md:snap-none md:min-h-0 md:p-0 md:bg-transparent md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)]"
                 >
                   {/* Tarjeta con bordes de 28px, foto 4:5 a sangre arriba y medidas uniformes */}
-                  <div className="w-full flex flex-col bg-crema-lima rounded-[28px] shadow-[0_10px_30px_rgba(31,63,10,0.08)] overflow-hidden md:h-full">
+                  <div className="tarjeta-producto w-full flex flex-col bg-crema-lima rounded-[28px] shadow-[0_10px_30px_rgba(31,63,10,0.08)] overflow-hidden md:h-full">
                     {/* Foto 4:5 pegada al borde superior y costados, sin margen ni recuadro */}
                     <div className="relative w-full aspect-[4/5] bg-menta overflow-hidden shrink-0">
                       {producto.foto ? (
                         <img
                           src={producto.foto}
                           alt={producto.nombre}
-                          className="w-full h-full object-cover object-center"
-                          loading={esPrimero ? 'eager' : 'lazy'}
+                          className="tarjeta-producto-foto w-full h-full object-cover object-center"
+                          loading="lazy"
+                          decoding="async"
                         />
                       ) : (
                         <div
@@ -744,7 +935,7 @@ export default function App() {
                       </span>
                     </div>
 
-                    {/* Título (2 líneas reservadas), precio, botón Pedir y botón Ver más */}
+                    {/* Título (2 líneas reservadas), precio, línea mayorista, botón Pedir y botón Ver más */}
                     <div className="p-5 sm:p-6 flex flex-col gap-3 flex-1">
                       <h3 className="font-display font-extrabold text-[1.2rem] sm:text-[1.28rem] leading-[1.25] min-h-[2.5em] text-verde-bosque m-0">
                         {esMarcadorCompletar(producto.nombre) ? (
@@ -754,20 +945,27 @@ export default function App() {
                         )}
                       </h3>
 
-                      <p className="m-0 min-h-[2rem] flex items-center font-display font-extrabold text-[1.5rem] sm:text-[1.68rem] leading-none text-verde-bosque tabular-nums">
-                        {producto.precio !== null ? (
-                          formatearPrecio(producto.precio)
-                        ) : (
-                          <span className="completar text-[0.64em]">[COMPLETAR] precio</span>
-                        )}
-                      </p>
+                      <div className="flex flex-col gap-1.5">
+                        <p className="m-0 min-h-[2rem] flex items-center font-display font-extrabold text-[1.5rem] sm:text-[1.68rem] leading-none text-verde-bosque tabular-nums">
+                          {producto.precio !== null ? (
+                            formatearPrecio(producto.precio)
+                          ) : (
+                            <span className="completar text-[0.64em]">[COMPLETAR] precio</span>
+                          )}
+                        </p>
+
+                        <LineaPrecioMayor
+                          precioMayor={producto.precioMayor}
+                          cantidadMayor={producto.cantidadMayor}
+                        />
+                      </div>
 
                       <div className="mt-auto pt-2 flex flex-col gap-3">
                         <button
                           type="button"
                           onClick={() => pedirProducto(producto)}
                           aria-label={`Pedir ${producto.nombre}`}
-                          className="w-full h-[56px] md:h-[52px] rounded-full bg-verde-bosque hover:bg-musgo active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 text-crema-lima font-display font-bold text-[1.05rem] transition-all cursor-pointer"
+                          className="btn-tap w-full h-[56px] md:h-[52px] rounded-full bg-verde-bosque hover:bg-musgo text-crema-lima font-display font-bold text-[1.05rem] cursor-pointer"
                         >
                           {fueAgregado ? 'Agregado' : 'Pedir'}
                         </button>
@@ -776,7 +974,7 @@ export default function App() {
                           type="button"
                           aria-haspopup="dialog"
                           onClick={(e) => abrirModal(producto, e.currentTarget)}
-                          className="self-end inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-full border-2 border-verde-bosque bg-transparent text-verde-bosque hover:bg-menta active:scale-[0.98] motion-reduce:transition-none font-bold text-[0.95rem] transition-all cursor-pointer whitespace-nowrap"
+                          className="btn-tap self-end inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-full border-2 border-verde-bosque bg-transparent text-verde-bosque hover:bg-menta font-bold text-[0.95rem] cursor-pointer whitespace-nowrap"
                         >
                           <span>Ver más</span>
                           <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -935,131 +1133,147 @@ export default function App() {
                   Productos
                 </h3>
 
-                {/* Solo se muestra si al menos un producto tiene precioMayor y cantidadMayor definidos */}
-                {productosConMayor.length > 0 && (
-                  <div className="mb-5 bg-menta border border-musgo rounded-xl p-4 text-[0.96rem] text-verde-bosque">
-                    <p className="m-0">
-                      Al alcanzar la cantidad indicada de un mismo producto, aplicamos el{' '}
-                      <strong>precio por mayor</strong> automáticamente.
-                    </p>
-                  </div>
-                )}
+                {/* Recuadro destacado de precio por mayor */}
+                <div className="mb-5 bg-menta border-l-[6px] border-l-verde-bosque rounded-[16px] px-4 py-3.5 sm:px-5 sm:py-4 flex items-start gap-3 text-verde-bosque">
+                  <Tag className="w-5 h-5 text-verde-bosque shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="m-0 text-[1rem] leading-snug text-verde-bosque">
+                    Llevando{' '}
+                    <strong>
+                      {esNumeroValido(UNIDADES_MAYORISTA) ? (
+                        UNIDADES_MAYORISTA
+                      ) : (
+                        <span className="completar">[COMPLETAR]</span>
+                      )}{' '}
+                      o más unidades
+                    </strong>{' '}
+                    de un mismo producto, aplicamos el <strong>precio por mayor</strong> automáticamente.
+                  </p>
+                </div>
 
                 <div className="divide-y divide-musgo/40">
-                  {resumenPedido.lineas.map(({ producto, cantidad, aplicaMayor, subtotal }) => {
-                    const tieneMayor = producto.precioMayor !== null && producto.cantidadMayor !== null;
+                  {resumenPedido.lineas.map(
+                    ({ producto, cantidad, precioMayorNum, aplicaMayor, faltanMayor, subtotal }) => {
+                      return (
+                        <div key={producto.id} className="py-5 first:pt-1">
+                          <div className="flex items-start gap-3.5">
+                            {producto.foto ? (
+                              <div className="w-16 h-16 aspect-square rounded-xl border border-musgo/60 bg-crema-lima overflow-hidden shrink-0">
+                                <img
+                                  src={producto.foto}
+                                  alt={producto.nombre}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="w-full h-full object-cover object-center"
+                                />
+                              </div>
+                            ) : (
+                              <div
+                                role="img"
+                                aria-label={`Espacio reservado para foto de ${producto.nombre}`}
+                                className="w-16 h-16 aspect-square rounded-xl border-2 border-dashed border-verde-bosque/80 bg-crema-lima shrink-0 flex items-center justify-center p-1 text-center"
+                              >
+                                <span className="text-[0.58rem] font-bold leading-tight text-verde-bosque">
+                                  [COMPLETAR]
+                                </span>
+                              </div>
+                            )}
 
-                    return (
-                      <div key={producto.id} className="py-5 first:pt-1">
-                        <div className="flex items-start gap-3.5">
-                          {producto.foto ? (
-                            <div className="w-16 h-16 rounded-xl border border-musgo/60 bg-crema-lima p-1 shrink-0 flex items-center justify-center">
-                              <img
-                                src={producto.foto}
-                                alt={producto.nombre}
-                                className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg"
+                            <div className="min-w-0 flex-1">
+                              <p className="font-display font-extrabold text-[1.02rem] leading-snug text-verde-bosque m-0">
+                                {esMarcadorCompletar(producto.nombre) ? (
+                                  <span className="completar">{producto.nombre}</span>
+                                ) : (
+                                  producto.nombre
+                                )}
+                              </p>
+
+                              <p className="mt-1 mb-0.5 text-[0.96rem] tabular-nums">
+                                {producto.precio !== null ? (
+                                  <span className="font-bold text-verde-bosque">
+                                    {formatearPrecio(producto.precio)}
+                                  </span>
+                                ) : (
+                                  <span className="completar">[COMPLETAR] precio</span>
+                                )}
+                              </p>
+
+                              <LineaPrecioMayor
+                                precioMayor={producto.precioMayor}
+                                cantidadMayor={producto.cantidadMayor}
+                                aplicado={aplicaMayor}
                               />
                             </div>
-                          ) : (
-                            <div
-                              role="img"
-                              aria-label={`Espacio reservado para foto de ${producto.nombre}`}
-                              className="w-16 aspect-[3/4] rounded-xl border-2 border-dashed border-verde-bosque/80 bg-crema-lima shrink-0 flex items-center justify-center p-1 text-center"
-                            >
-                              <span className="text-[0.58rem] font-bold leading-tight text-verde-bosque">
-                                [COMPLETAR]
-                              </span>
-                            </div>
-                          )}
-
-                          <div className="min-w-0 flex-1">
-                            <p className="font-display font-extrabold text-[1.02rem] leading-snug text-verde-bosque m-0">
-                              {esMarcadorCompletar(producto.nombre) ? (
-                                <span className="completar">{producto.nombre}</span>
-                              ) : (
-                                producto.nombre
-                              )}
-                            </p>
-
-                            <p className="mt-1 mb-0 text-[0.96rem] tabular-nums">
-                              {producto.precio !== null ? (
-                                <span className="font-bold text-verde-bosque">
-                                  {formatearPrecio(producto.precio)}
-                                </span>
-                              ) : (
-                                <span className="completar">[COMPLETAR] precio</span>
-                              )}
-                            </p>
-
-                            {tieneMayor && producto.precioMayor !== null && producto.cantidadMayor !== null && (
-                              <p className="mt-0.5 mb-0 text-[0.9rem] text-musgo tabular-nums">
-                                <strong className={aplicaMayor ? 'text-verde-bosque' : ''}>
-                                  {formatearPrecio(producto.precioMayor)}
-                                </strong>{' '}
-                                por mayor · {producto.cantidadMayor}+ u.
-                                {aplicaMayor ? ' (aplicado)' : ''}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="mt-3.5 pl-[4.875rem] flex flex-wrap items-center justify-between gap-3">
-                          <div className="inline-flex items-center gap-2">
-                            <button
-                              type="button"
-                              aria-label={`Quitar una unidad de ${producto.nombre}`}
-                              onClick={() => actualizarCantidad(producto.id, cantidad - 1)}
-                              className="w-11 h-11 rounded-full bg-crema-lima border border-verde-bosque text-verde-bosque hover:bg-menta active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
-                            >
-                              <Minus className="w-4 h-4" aria-hidden="true" />
-                            </button>
-
-                            <label htmlFor={`qty-${producto.id}`} className="sr-only">
-                              Cantidad de {producto.nombre}
-                            </label>
-                            <input
-                              id={`qty-${producto.id}`}
-                              type="number"
-                              min={0}
-                              step={1}
-                              inputMode="numeric"
-                              value={cantidad}
-                              onChange={(e) => actualizarCantidad(producto.id, parseInt(e.target.value, 10))}
-                              className="qty-input w-14 h-11 text-center font-display font-extrabold text-[1.05rem] text-verde-bosque bg-crema-lima/55 border-[1.5px] border-musgo rounded-xl tabular-nums"
-                            />
-
-                            <button
-                              type="button"
-                              aria-label={`Sumar una unidad de ${producto.nombre}`}
-                              onClick={() => actualizarCantidad(producto.id, cantidad + 1)}
-                              className="w-11 h-11 rounded-full bg-crema-lima border border-verde-bosque text-verde-bosque hover:bg-menta active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer"
-                            >
-                              <Plus className="w-4 h-4" aria-hidden="true" />
-                            </button>
                           </div>
 
-                          <div className="flex items-center gap-3">
-                            {cantidad > 0 && (
+                          <div className="mt-3.5 pl-[4.875rem] flex flex-wrap items-center justify-between gap-3">
+                            <div className="inline-flex items-center gap-2">
                               <button
                                 type="button"
-                                onClick={() => actualizarCantidad(producto.id, 0)}
-                                aria-label={`Quitar ${producto.nombre} del pedido`}
-                                className="min-h-[44px] px-2.5 text-[0.9rem] font-bold text-error hover:underline underline-offset-4 cursor-pointer"
+                                aria-label={`Quitar una unidad de ${producto.nombre}`}
+                                onClick={() => actualizarCantidad(producto.id, cantidad - 1)}
+                                className="btn-tap w-12 h-12 rounded-full bg-crema-lima border border-verde-bosque text-verde-bosque hover:bg-menta flex items-center justify-center shrink-0 cursor-pointer"
                               >
-                                Quitar
+                                <Minus className="w-4 h-4" aria-hidden="true" />
                               </button>
-                            )}
-                            <span
-                              className="font-display font-extrabold text-[1rem] text-verde-bosque tabular-nums"
-                              aria-label={`Subtotal de ${producto.nombre}`}
-                            >
-                              {subtotal !== null ? formatearPrecio(subtotal) : '—'}
-                            </span>
+
+                              <label htmlFor={`qty-${producto.id}`} className="sr-only">
+                                Cantidad de {producto.nombre}
+                              </label>
+                              <input
+                                id={`qty-${producto.id}`}
+                                type="number"
+                                min={0}
+                                step={1}
+                                inputMode="numeric"
+                                value={cantidad}
+                                onChange={(e) => actualizarCantidad(producto.id, parseInt(e.target.value, 10))}
+                                className="qty-input w-14 h-12 text-center font-display font-extrabold text-[1.05rem] text-verde-bosque bg-crema-lima/55 border-[1.5px] border-musgo rounded-xl tabular-nums"
+                              />
+
+                              <button
+                                type="button"
+                                aria-label={`Sumar una unidad de ${producto.nombre}`}
+                                onClick={() => actualizarCantidad(producto.id, cantidad + 1)}
+                                className="btn-tap w-12 h-12 rounded-full bg-crema-lima border border-verde-bosque text-verde-bosque hover:bg-menta flex items-center justify-center shrink-0 cursor-pointer"
+                              >
+                                <Plus className="w-4 h-4" aria-hidden="true" />
+                              </button>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-end gap-2.5">
+                              {cantidad > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => actualizarCantidad(producto.id, 0)}
+                                  aria-label={`Quitar ${producto.nombre} del pedido`}
+                                  className="btn-tap min-h-[44px] px-2.5 text-[0.9rem] font-bold text-error hover:underline underline-offset-4 cursor-pointer"
+                                >
+                                  Quitar
+                                </button>
+                              )}
+                              {aplicaMayor && (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-menta text-verde-bosque text-[0.78rem] font-bold leading-tight whitespace-nowrap">
+                                  Precio por mayor aplicado
+                                </span>
+                              )}
+                              <span
+                                className="font-display font-extrabold text-[1rem] text-verde-bosque tabular-nums"
+                                aria-label={`Subtotal de ${producto.nombre}`}
+                              >
+                                {subtotal !== null ? formatearPrecio(subtotal) : '—'}
+                              </span>
+                            </div>
                           </div>
+
+                          {faltanMayor > 0 && precioMayorNum !== null && (
+                            <p className="mt-2 mb-0 pl-[4.875rem] text-[0.88rem] font-bold text-musgo tabular-nums">
+                              Sumá {faltanMayor} más y cada unidad sale {formatearPrecio(precioMayorNum)}
+                            </p>
+                          )}
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    }
+                  )}
                 </div>
 
                 {errores.productos && (
@@ -1115,7 +1329,7 @@ export default function App() {
               <div className="mt-6">
                 <button
                   type="submit"
-                  className="w-full min-h-[52px] px-6 py-3.5 rounded-full bg-verde-bosque hover:bg-musgo active:scale-[0.98] text-crema-lima font-display font-extrabold text-[1.05rem] inline-flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+                  className="btn-tap w-full min-h-[52px] px-6 py-3.5 rounded-full bg-verde-bosque hover:bg-musgo text-crema-lima font-display font-extrabold text-[1.05rem] inline-flex items-center justify-center gap-2.5 cursor-pointer"
                 >
                   <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <span>Enviar por WhatsApp</span>
@@ -1180,88 +1394,39 @@ export default function App() {
               </details>
             </div>
 
-            <EnlaceSiguiente href="#beneficios">
-              Conocé qué ganás al elegir estas opciones →
-            </EnlaceSiguiente>
-          </div>
-        </section>
-
-        {/* 5. Beneficios: panel oscuro Verde bosque */}
-        <section
-          className="reveal focus-light bg-verde-bosque text-crema-lima border-b border-musgo py-16 md:py-24"
-          aria-labelledby="beneficios"
-        >
-          <div className="max-w-[1120px] mx-auto px-5 md:px-8">
-            <hr className="w-16 border-t-2 border-lima mb-5" />
-            <h2
-              id="beneficios"
-              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-crema-lima mb-4"
-            >
-              Practicidad, sabor y claridad en cada porción
-            </h2>
-            <p className="max-w-[64ch] mb-8 text-crema-lima">
-              Pensado para que sepas qué estás comprando y armes tu pedido en pocos minutos.
-            </p>
-
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-6 list-none p-0 m-0">
-              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
-                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Practicidad para tu rutina</h3>
-                <p className="m-0">
-                  Porciones listas para organizar tus momentos del día. <span className="completar">[COMPLETAR]</span>
-                </p>
-              </li>
-              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
-                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Sabor en distintas opciones</h3>
-                <p className="m-0">
-                  Variedad de productos y sabores para elegir según tu gusto:{' '}
-                  <span className="completar">[COMPLETAR]</span>.
-                </p>
-              </li>
-              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
-                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Ingredientes a la vista</h3>
-                <p className="m-0">
-                  Podés abrir el rotulado de cada producto antes de hacer tu pedido.
-                </p>
-              </li>
-              <li className="bg-crema-lima text-verde-bosque border border-lima rounded-2xl p-6">
-                <h3 className="font-extrabold text-[1.18rem] text-verde-bosque mb-2">Facilidad para pedir</h3>
-                <p className="m-0">
-                  Sin crear cuenta ni completar registros largos: elegís las cantidades y enviás el mensaje listo por
-                  WhatsApp.
-                </p>
-              </li>
-            </ul>
-
-            <EnlaceSiguiente href="#opiniones" oscuro>
+            <EnlaceSiguiente href="#opiniones">
               Mirá lo que comparten quienes ya compraron →
             </EnlaceSiguiente>
           </div>
         </section>
 
-        {/* 6. Prueba social real: Crema lima #E6FAC8 */}
-        <section className="reveal bg-crema-lima border-b border-musgo/50 py-16 md:py-24" aria-labelledby="opiniones">
+        {/* 5. Prueba social real: Verde bosque #1F3F0A */}
+        <section
+          className="reveal focus-light bg-verde-bosque text-crema-lima border-b border-musgo py-16 md:py-24"
+          aria-labelledby="opiniones"
+        >
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
             <hr className="w-16 border-t-2 border-lima mb-5" />
             <h2
               id="opiniones"
-              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-verde-bosque mb-6"
+              className="font-extrabold text-[clamp(1.6rem,3.6vw,2.25rem)] leading-tight text-crema-lima mb-6"
             >
               Lo que cuentan quienes ya eligieron Delfit
             </h2>
 
-            <div className="bg-base border border-musgo/60 rounded-2xl p-6 max-w-[68ch]">
+            <div className="bg-base text-verde-bosque border border-lima rounded-2xl p-6 max-w-[68ch]">
               <p className="m-0">
                 <span className="completar">[COMPLETAR]</span>
               </p>
             </div>
 
-            <EnlaceSiguiente href="#empezar">
+            <EnlaceSiguiente href="#empezar" oscuro>
               ¿Querés volver a armar tu pedido? →
             </EnlaceSiguiente>
           </div>
         </section>
 
-        {/* 7. Llamado final: Base #F4FBE4 */}
+        {/* 6. Llamado final: Base #F4FBE4 */}
         <section className="reveal bg-base border-b border-musgo/50 py-16 md:py-24" aria-labelledby="empezar">
           <div className="max-w-[1120px] mx-auto px-5 md:px-8">
             <div className="bg-menta border-2 border-verde-bosque rounded-2xl p-7 md:p-10 max-w-[68ch]">
@@ -1280,7 +1445,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* 8. Quién está detrás: Crema lima #E6FAC8 (justo antes del pie de página) */}
+        {/* 7. Quién está detrás: Crema lima #E6FAC8 (justo antes del pie de página) */}
         <section
           className="reveal bg-crema-lima border-b border-musgo/50 py-16 md:py-24"
           aria-labelledby="quien-esta-detras"
@@ -1357,14 +1522,19 @@ export default function App() {
       {mostrarBarraFija && (
         <aside
           aria-label="Resumen rápido del pedido"
-          className="focus-light fixed bottom-0 inset-x-0 z-40 bg-verde-bosque text-crema-lima border-t-2 border-lima shadow-[0_-6px_24px_rgba(31,63,10,0.22)]"
+          className="focus-light fixed bottom-0 inset-x-0 z-40 bg-verde-bosque text-crema-lima border-t-2 border-lima shadow-[0_-6px_24px_rgba(31,63,10,0.22)] pb-[env(safe-area-inset-bottom,0px)]"
         >
           <div className="max-w-[1120px] mx-auto px-5 md:px-8 py-3 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="m-0 text-[0.85rem] font-bold text-crema-lima leading-tight">
-                {resumenPedido.totalUnidades === 1
-                  ? '1 producto elegido'
-                  : `${resumenPedido.totalUnidades} productos elegidos`}
+                <span
+                  key={reboteContador}
+                  className={reboteContador > 0 ? 'counter-bounce' : undefined}
+                >
+                  {resumenPedido.totalUnidades === 1
+                    ? '1 producto elegido'
+                    : `${resumenPedido.totalUnidades} productos elegidos`}
+                </span>
               </p>
               <p className="m-0 font-display font-extrabold text-[1.15rem] text-lima tabular-nums leading-tight">
                 <span key={resumenPedido.total} className="total-animate">
@@ -1375,7 +1545,7 @@ export default function App() {
 
             <a
               href="#pedido"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-lima hover:bg-menta active:scale-[0.97] text-verde-bosque font-bold text-[0.95rem] rounded-md border border-lima transition-all whitespace-nowrap shrink-0"
+              className="btn-tap inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-lima hover:bg-menta text-verde-bosque font-bold text-[0.95rem] rounded-md border border-lima whitespace-nowrap shrink-0"
             >
               Ver mi pedido
             </a>

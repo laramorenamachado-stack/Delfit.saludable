@@ -217,27 +217,62 @@
 }
 
 .modal-sheet-anim {
-  animation: sheet-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sheet-up 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (min-width: 768px) {
   .modal-sheet-anim {
-    animation: dialog-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: dialog-in 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
 
-/* Sutil entrada en pantalla con IntersectionObserver */
+/* Sutil entrada en pantalla con IntersectionObserver (400 ms, una sola vez) */
 .reveal {
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
 .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Respuesta al toque (120 ms) y hover solo con mouse */
+.btn-tap {
+  transition: transform 120ms ease, background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.btn-tap:active {
+  transform: scale(0.98);
+}
+
+.tarjeta-producto {
+  transition: transform 120ms ease, box-shadow 200ms ease;
+}
+
+.tarjeta-producto:active {
+  transform: scale(0.98);
+}
+
+.tarjeta-producto-foto {
+  transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .tarjeta-producto:hover {
+    transform: translateY(-4px);
+  }
+
+  .tarjeta-producto:hover:active {
+    transform: scale(0.98);
+  }
+
+  .tarjeta-producto:hover .tarjeta-producto-foto {
+    transform: scale(1.03);
+  }
 }
 
 /* Animación sutil del total al cambiar */
@@ -256,6 +291,25 @@
 .total-animate {
   display: inline-block;
   animation: total-pop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Rebote corto del contador de la barra fija al sumar un producto (1.15 -> 1) */
+@keyframes counter-bounce {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.counter-bounce {
+  display: inline-block;
+  transform-origin: left center;
+  animation: counter-bounce 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes bounce-soft {
@@ -315,8 +369,20 @@ input[type="number"].qty-input {
     transition: none;
   }
 
+  .btn-tap,
+  .btn-tap:active,
+  .tarjeta-producto,
+  .tarjeta-producto:active,
+  .tarjeta-producto:hover,
+  .tarjeta-producto-foto,
+  .tarjeta-producto:hover .tarjeta-producto-foto {
+    transition: none;
+    transform: none;
+  }
+
   .modal-sheet-anim,
   .total-animate,
+  .counter-bounce,
   .desliza-arrow {
     animation: none;
   }
